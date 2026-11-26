@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Insurance Programme Designer</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#f8f9fa;padding:20px;color:#333}
+h2{text-align:center;color:#1a237e;margin-bottom:6px;font-size:1.3rem}
+.subtitle{text-align:center;color:#666;font-size:.82rem;margin-bottom:18px}
+.container{max-width:860px;margin:0 auto}
+.policies{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+@media(max-width:650px){.policies{grid-template-columns:repeat(2,1fr)}}
+.policy{background:#fff;border-radius:10px;padding:14px;border:2px solid #e0e0e0;cursor:pointer;transition:all .2s}
+.policy:hover{border-color:#1565c0;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.policy.selected{border-color:#1565c0;background:#e3f2fd}
+.policy .icon{font-size:1.4rem;margin-bottom:6px}
+.policy h3{font-size:.85rem;margin-bottom:4px}
+.policy p{font-size:.72rem;color:#666}
+.policy .premium{font-size:.9rem;font-weight:700;color:#1565c0;margin-top:6px}
+.config{background:#fff;border-radius:10px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,.1);margin-bottom:16px}
+.config h3{font-size:1rem;margin-bottom:12px;color:#1a237e}
+.slider-row{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-size:.82rem}
+.slider-row label{width:140px;font-weight:600}
+.slider-row input[type=range]{flex:1}
+.slider-row .val{width:80px;text-align:right;font-weight:600;color:#1565c0}
+.summary-box{background:#1a237e;color:#fff;border-radius:10px;padding:18px}
+.summary-box h3{font-size:1rem;margin-bottom:12px}
+.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:500px){.summary-grid{grid-template-columns:1fr}}
+.metric{text-align:center}
+.metric .num{font-size:1.5rem;font-weight:700}
+.metric .label{font-size:.72rem;opacity:.8;margin-top:2px}
+.coverage-bar{margin-top:14px}
+.coverage-bar .bar-label{display:flex;justify-content:space-between;font-size:.75rem;margin-bottom:4px}
+.coverage-bar .bar-track{height:10px;background:rgba(255,255,255,.2);border-radius:5px;overflow:hidden}
+.coverage-bar .bar-fill{height:100%;border-radius:5px;transition:width .3s}
+.source{text-align:center;font-size:.7rem;color:#999;margin-top:16px}
+</style>
+</head>
+<body>
+<h2>Insurance Programme Designer</h2>
+<p class="subtitle">Select policies and adjust parameters to build a risk transfer programme.</p>
+
+<div class="container">
+  <div class="policies" id="policies"></div>
+
+  <div class="config">
+    <h3>Programme Parameters</h3>
+    <div class="slider-row"><label>Deductible (£k)</label><input type="range" min="0" max="500" value="50" id="deductible" oninput="update()"><span class="val" id="dedVal">£50k</span></div>
+    <div class="slider-row"><label>Total Limit (£m)</label><input type="range" min="1" max="100" value="20" id="limit" oninput="update()"><span class="val" id="limVal">£20m</span></div>
+    <div class="slider-row"><label>Risk Retention (%)</label><input type="range" min="0" max="50" value="10" id="retention" oninput="update()"><span class="val" id="retVal">10%</span></div>
+  </div>
+
+  <div class="summary-box">
+    <h3>Programme Summary</h3>
+    <div class="summary-grid">
+      <div class="metric"><div class="num" id="totalPremium">£0</div><div class="label">Total Annual Premium</div></div>
+      <div class="metric"><div class="num" id="coverCount">0</div><div class="label">Policies Selected</div></div>
+      <div class="metric"><div class="num" id="gapPct">100%</div><div class="label">Coverage Gap</div></div>
+    </div>
+    <div class="coverage-bar" style="margin-top:14px">
+      <div class="bar-label"><span>Coverage</span><span id="coverPct">0%</span></div>
+      <div class="bar-track"><div class="bar-fill" id="coverFill" style="width:0%;background:#4caf50"></div></div>
+    </div>
+  </div>
+</div>
+
+<p class="source">Insurance Programme Designer — OTHM Level 7 Risk Management</p>
+
+<script>
+const policies=[
+  {name:'Property',icon:'🏢',desc:'Buildings, contents, business interruption',base:12000,coverage:15},
+  {name:'Liability',icon:'⚖️',desc:'Public, product, employers\' liability',base:8000,coverage:12},
+  {name:'Professional Indemnity',icon:'📋',desc:'Errors & omissions, negligent advice',base:15000,coverage:10},
+  {name:'Cyber',icon:'💻',desc:'Data breach, ransomware, business interruption',base:20000,coverage:18},
+  {name:'D&O',icon:'👔',desc:'Directors & officers liability',base:10000,coverage:8},
+  {name:'Crime / Fidelity',icon:'🔒',desc:'Employee fraud, theft, forgery',base:5000,coverage:7},
+  {name:'Marine / Cargo',icon:'🚢',desc:'Goods in transit, storage',base:6000,coverage:5},
+  {name:'Key Person',icon:'👤',desc:'Loss of key individuals',base:9000,coverage:6},
+  {name:'Environmental',icon:'🌍',desc:'Pollution, clean-up costs',base:11000,coverage:9}
+];
+
+const selected=new Set();
+const pEl=document.getElementById('policies');
+
+policies.forEach((p,i)=>{
+  const div=document.createElement('div');
+  div.className='policy';
+  div.innerHTML=`<div class="icon">${p.icon}</div><h3>${p.name}</h3><p>${p.desc}</p><div class="premium">£${(p.base).toLocaleString()}/yr</div>`;
+  div.onclick=()=>{
+    if(selected.has(i))selected.delete(i);else selected.add(i);
+    div.classList.toggle('selected');
+    update();
+  };
+  pEl.appendChild(div);
+});
+
+function update(){
+  const ded=+document.getElementById('deductible').value;
+  const lim=+document.getElementById('limit').value;
+  const ret=+document.getElementById('retention').value;
+
+  document.getElementById('dedVal').textContent='£'+ded+'k';
+  document.getElementById('limVal').textContent='£'+lim+'m';
+  document.getElementById('retVal').textContent=ret+'%';
+
+  let totalPrem=0;let totalCov=0;
+  selected.forEach(i=>{
+    const factor=(1-ret/100)*(ded<100?1.1:ded<250?1:0.85)*(lim/20);
+    totalPrem+=Math.round(policies[i].base*factor);
+    totalCov+=policies[i].coverage;
+  });
+
+  document.getElementById('totalPremium').textContent='£'+totalPrem.toLocaleString();
+  document.getElementById('coverCount').textContent=selected.size;
+  const covPct=Math.min(100,totalCov);
+  document.getElementById('coverPct').textContent=covPct+'%';
+  document.getElementById('gapPct').textContent=(100-covPct)+'%';
+  document.getElementById('coverFill').style.width=covPct+'%';
+  document.getElementById('coverFill').style.background=covPct>80?'#4caf50':covPct>50?'#ff9800':'#f44336';
+}
+
+update();
+</script>
+</body>
+</html>

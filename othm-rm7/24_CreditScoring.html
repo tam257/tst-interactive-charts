@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Credit Scoring Model</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#f8f9fa;padding:20px;color:#333}
+h2{text-align:center;color:#1a237e;margin-bottom:6px;font-size:1.3rem}
+.subtitle{text-align:center;color:#666;font-size:.82rem;margin-bottom:18px}
+.container{max-width:800px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:600px){.container{grid-template-columns:1fr}}
+.input-panel{background:#fff;border-radius:10px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.input-panel h3{font-size:1rem;margin-bottom:14px;color:#1a237e}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:.82rem;font-weight:600;margin-bottom:4px}
+.field select,.field input{width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;font-size:.85rem}
+.field .range-row{display:flex;align-items:center;gap:8px}
+.field .range-row input[type=range]{flex:1}
+.field .range-row .val{font-weight:700;color:#1565c0;min-width:50px;text-align:right}
+.result-panel{background:#fff;border-radius:10px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.result-panel h3{font-size:1rem;margin-bottom:14px;color:#1a237e}
+.gauge{text-align:center;margin-bottom:16px}
+.gauge svg{width:200px;height:120px}
+.score-num{font-size:2rem;font-weight:800;text-align:center;margin:-10px 0 4px}
+.score-label{text-align:center;font-size:.9rem;font-weight:700;margin-bottom:14px}
+.breakdown{font-size:.8rem}
+.breakdown .row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f0f0f0}
+.breakdown .row:last-child{border:none}
+.breakdown .factor{color:#555}
+.breakdown .points{font-weight:700}
+.pd-box{background:#1a237e;color:#fff;border-radius:8px;padding:12px;text-align:center;margin-top:12px}
+.pd-box .pd-num{font-size:1.4rem;font-weight:700}
+.pd-box .pd-label{font-size:.75rem;opacity:.8}
+.rating-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:12px;font-size:.72rem;text-align:center}
+.rating-cell{padding:6px;border-radius:4px}
+.rating-cell.active{font-weight:700;border:2px solid #333}
+.aaa{background:#1b5e20;color:#fff}.aa{background:#2e7d32;color:#fff}.a{background:#43a047;color:#fff}
+.bbb{background:#66bb6a;color:#fff}.bb{background:#ff9800;color:#fff}.b{background:#f57c00;color:#fff}
+.ccc{background:#e65100;color:#fff}.cc{background:#d32f2f;color:#fff}.d{background:#b71c1c;color:#fff}
+.source{text-align:center;font-size:.7rem;color:#999;margin-top:16px;grid-column:1/-1}
+</style>
+</head>
+<body>
+<h2>Credit Scoring Model</h2>
+<p class="subtitle">Adjust borrower parameters to see the credit score and probability of default.</p>
+
+<div class="container">
+  <div class="input-panel">
+    <h3>Borrower Parameters</h3>
+    <div class="field"><label>Payment History</label>
+      <select id="payment" onchange="calc()"><option value="100">Excellent — no missed payments</option><option value="80">Good — 1 late payment</option><option value="50" selected>Fair — 2-3 late payments</option><option value="20">Poor — defaults/CCJs</option></select>
+    </div>
+    <div class="field"><label>Debt-to-Income Ratio</label>
+      <div class="range-row"><input type="range" min="5" max="80" value="35" id="dti" oninput="calc()"><span class="val" id="dtiVal">35%</span></div>
+    </div>
+    <div class="field"><label>Credit Utilisation</label>
+      <div class="range-row"><input type="range" min="0" max="100" value="40" id="util" oninput="calc()"><span class="val" id="utilVal">40%</span></div>
+    </div>
+    <div class="field"><label>Length of Credit History (years)</label>
+      <div class="range-row"><input type="range" min="0" max="30" value="5" id="history" oninput="calc()"><span class="val" id="histVal">5</span></div>
+    </div>
+    <div class="field"><label>Credit Mix</label>
+      <select id="mix" onchange="calc()"><option value="30">Diverse — mortgage, cards, loans</option><option value="20" selected>Moderate — 2 types</option><option value="10">Limited — single type</option></select>
+    </div>
+    <div class="field"><label>Recent Applications (last 6 months)</label>
+      <select id="apps" onchange="calc()"><option value="20">None</option><option value="15" selected>1-2</option><option value="5">3+</option></select>
+    </div>
+  </div>
+
+  <div class="result-panel">
+    <h3>Credit Assessment</h3>
+    <div class="gauge"><svg viewBox="0 0 200 110">
+      <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#e0e0e0" stroke-width="16" stroke-linecap="round"/>
+      <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="url(#grad)" stroke-width="16" stroke-linecap="round" id="gaugeArc" stroke-dasharray="251" stroke-dashoffset="125"/>
+      <defs><linearGradient id="grad"><stop offset="0%" stop-color="#d32f2f"/><stop offset="50%" stop-color="#ff9800"/><stop offset="100%" stop-color="#2e7d32"/></linearGradient></defs>
+    </svg></div>
+    <div class="score-num" id="scoreNum">650</div>
+    <div class="score-label" id="scoreLabel" style="color:#ff9800">Fair</div>
+
+    <div class="breakdown">
+      <div class="row"><span class="factor">Payment History (35%)</span><span class="points" id="bp1">50</span></div>
+      <div class="row"><span class="factor">Debt-to-Income (25%)</span><span class="points" id="bp2">45</span></div>
+      <div class="row"><span class="factor">Credit Utilisation (20%)</span><span class="points" id="bp3">60</span></div>
+      <div class="row"><span class="factor">Credit Length (10%)</span><span class="points" id="bp4">17</span></div>
+      <div class="row"><span class="factor">Credit Mix (5%)</span><span class="points" id="bp5">20</span></div>
+      <div class="row"><span class="factor">Recent Applications (5%)</span><span class="points" id="bp6">15</span></div>
+    </div>
+
+    <div class="pd-box">
+      <div class="pd-num" id="pdNum">2.5%</div>
+      <div class="pd-label">Estimated 1-Year Probability of Default</div>
+    </div>
+
+    <div class="rating-grid" id="ratingGrid"></div>
+  </div>
+
+  <p class="source">Credit Scoring Model — OTHM Level 7 Risk Management</p>
+</div>
+
+<script>
+const ratings=['AAA','AA','A','BBB','BB','B','CCC','CC','D'];
+const rClasses=['aaa','aa','a','bbb','bb','b','ccc','cc','d'];
+const rThresholds=[850,800,750,700,650,600,550,500,0];
+
+function calc(){
+  const pay=+document.getElementById('payment').value;
+  const dti=+document.getElementById('dti').value;
+  const util=+document.getElementById('util').value;
+  const hist=+document.getElementById('history').value;
+  const mix=+document.getElementById('mix').value;
+  const apps=+document.getElementById('apps').value;
+
+  document.getElementById('dtiVal').textContent=dti+'%';
+  document.getElementById('utilVal').textContent=util+'%';
+  document.getElementById('histVal').textContent=hist;
+
+  // Weighted score components (out of ~170 max each category, scaled to 300-850 total)
+  const p1=Math.round(pay*3.5*0.35);
+  const p2=Math.round((100-dti)*2.5*0.25);
+  const p3=Math.round((100-util)*2*0.20);
+  const p4=Math.round(Math.min(hist*5,100)*1.0*0.10);
+  const p5=Math.round(mix*1.0*0.05/0.3);
+  const p6=Math.round(apps*1.0*0.05/0.2);
+
+  const raw=p1+p2+p3+p4+p5+p6;
+  const score=Math.round(300+raw*3.2);
+  const capped=Math.min(850,Math.max(300,score));
+
+  document.getElementById('bp1').textContent=p1;
+  document.getElementById('bp2').textContent=p2;
+  document.getElementById('bp3').textContent=p3;
+  document.getElementById('bp4').textContent=p4;
+  document.getElementById('bp5').textContent=p5;
+  document.getElementById('bp6').textContent=p6;
+
+  document.getElementById('scoreNum').textContent=capped;
+
+  // Gauge
+  const pct=(capped-300)/550;
+  document.getElementById('gaugeArc').setAttribute('stroke-dashoffset',251*(1-pct));
+
+  // Label & color
+  let label,color;
+  if(capped>=800){label='Excellent';color='#1b5e20';}
+  else if(capped>=740){label='Very Good';color='#2e7d32';}
+  else if(capped>=670){label='Good';color='#43a047';}
+  else if(capped>=580){label='Fair';color='#ff9800';}
+  else{label='Poor';color='#d32f2f';}
+
+  const el=document.getElementById('scoreLabel');
+  el.textContent=label;el.style.color=color;
+
+  // PD estimate (simplified logistic)
+  const pd=100/(1+Math.exp(0.02*(capped-550)));
+  document.getElementById('pdNum').textContent=pd.toFixed(2)+'%';
+
+  // Rating grid
+  const grid=document.getElementById('ratingGrid');
+  grid.innerHTML='';
+  let activeRating='D';
+  for(let i=0;i<ratings.length;i++){
+    if(capped>=rThresholds[i]){activeRating=ratings[i];break;}
+  }
+  ratings.forEach((r,i)=>{
+    grid.innerHTML+=`<div class="rating-cell ${rClasses[i]}${r===activeRating?' active':''}">${r}</div>`;
+  });
+}
+
+calc();
+</script>
+</body>
+</html>

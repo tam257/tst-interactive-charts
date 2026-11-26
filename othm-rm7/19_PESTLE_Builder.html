@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PESTLE Analysis Builder</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#f8f9fa;padding:20px;color:#333}
+h2{text-align:center;color:#1a237e;margin-bottom:8px;font-size:1.4rem}
+.subtitle{text-align:center;color:#666;font-size:0.85rem;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:900px;margin:0 auto}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}}
+.card{border-radius:10px;padding:14px;cursor:pointer;transition:all .2s;border:2px solid transparent;min-height:140px}
+.card:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.card.active{border-color:#333;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.card h3{font-size:.95rem;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.card ul{font-size:.78rem;list-style:none;padding:0;color:#444}
+.card ul li{padding:2px 0}
+.card ul li::before{content:'• ';color:inherit;font-weight:bold}
+.p{background:#e3f2fd;color:#1565c0}.e{background:#e8f5e9;color:#2e7d32}
+.s{background:#fff3e0;color:#e65100}.t{background:#fce4ec;color:#c62828}
+.l{background:#f3e5f5;color:#6a1b9a}.en{background:#e0f2f1;color:#00695c}
+.editor{max-width:900px;margin:20px auto;background:#fff;border-radius:10px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.1);display:none}
+.editor h3{margin-bottom:12px;font-size:1.1rem}
+.factor-list{margin-bottom:12px}
+.factor-item{display:flex;gap:8px;margin-bottom:6px;align-items:center}
+.factor-item input{flex:1;padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:.85rem}
+.factor-item select{padding:6px;border:1px solid #ddd;border-radius:6px;font-size:.8rem}
+.factor-item button{background:#ef5350;color:#fff;border:none;border-radius:50%;width:24px;height:24px;cursor:pointer;font-size:.9rem}
+.btn{padding:8px 16px;border:none;border-radius:6px;cursor:pointer;font-size:.85rem;font-weight:600}
+.btn-add{background:#4caf50;color:#fff;margin-right:8px}
+.btn-export{background:#1565c0;color:#fff}
+.summary{max-width:900px;margin:16px auto;background:#fff;border-radius:10px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.summary h3{margin-bottom:10px;font-size:1rem}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.82rem}
+.bar-row .label{width:100px;text-align:right;font-weight:600}
+.bar-row .bar{height:22px;border-radius:4px;transition:width .3s;display:flex;align-items:center;padding:0 8px;color:#fff;font-size:.75rem;font-weight:600;min-width:30px}
+.source{text-align:center;font-size:.7rem;color:#999;margin-top:16px}
+</style>
+</head>
+<body>
+<h2>PESTLE Analysis Builder</h2>
+<p class="subtitle">Click a category to add factors. Rate impact (1-5) and likelihood (1-5).</p>
+
+<div class="grid">
+  <div class="card p" onclick="openEditor('Political')">
+    <h3>🏛️ Political</h3>
+    <ul><li>Government policy</li><li>Tax regulations</li><li>Trade agreements</li><li>Political stability</li></ul>
+  </div>
+  <div class="card e" onclick="openEditor('Economic')">
+    <h3>💰 Economic</h3>
+    <ul><li>Interest rates</li><li>Inflation</li><li>Exchange rates</li><li>GDP growth</li></ul>
+  </div>
+  <div class="card s" onclick="openEditor('Social')">
+    <h3>👥 Social</h3>
+    <ul><li>Demographics</li><li>Cultural trends</li><li>Education levels</li><li>Health consciousness</li></ul>
+  </div>
+  <div class="card t" onclick="openEditor('Technological')">
+    <h3>💻 Technological</h3>
+    <ul><li>Automation</li><li>R&D activity</li><li>Innovation rate</li><li>Cyber security</li></ul>
+  </div>
+  <div class="card l" onclick="openEditor('Legal')">
+    <h3>⚖️ Legal</h3>
+    <ul><li>Employment law</li><li>Health & safety</li><li>Data protection</li><li>Consumer rights</li></ul>
+  </div>
+  <div class="card en" onclick="openEditor('Environmental')">
+    <h3>🌍 Environmental</h3>
+    <ul><li>Climate change</li><li>Carbon footprint</li><li>Waste management</li><li>Sustainability</li></ul>
+  </div>
+</div>
+
+<div class="editor" id="editor">
+  <h3 id="editorTitle">Political Factors</h3>
+  <div class="factor-list" id="factorList"></div>
+  <button class="btn btn-add" onclick="addFactor()">+ Add Factor</button>
+  <button class="btn btn-export" onclick="showSummary()">Update Summary</button>
+</div>
+
+<div class="summary" id="summary" style="display:none">
+  <h3>Risk Summary by Category</h3>
+  <div id="bars"></div>
+</div>
+
+<p class="source">Interactive PESTLE Analysis Tool — OTHM Level 7 Risk Management</p>
+
+<script>
+const data={Political:[],Economic:[],Social:[],Technological:[],Legal:[],Environmental:[]};
+let current='Political';
+const colors={Political:'#1565c0',Economic:'#2e7d32',Social:'#e65100',Technological:'#c62828',Legal:'#6a1b9a',Environmental:'#00695c'};
+
+function openEditor(cat){
+  current=cat;
+  document.querySelectorAll('.card').forEach(c=>c.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.getElementById('editor').style.display='block';
+  document.getElementById('editorTitle').textContent=cat+' Factors';
+  render();
+}
+
+function render(){
+  const list=document.getElementById('factorList');
+  list.innerHTML='';
+  data[current].forEach((f,i)=>{
+    list.innerHTML+=`<div class="factor-item">
+      <input value="${f.name}" onchange="data['${current}'][${i}].name=this.value" placeholder="Factor name">
+      <select onchange="data['${current}'][${i}].impact=+this.value">${[1,2,3,4,5].map(v=>`<option value="${v}"${f.impact===v?' selected':''}>${v}</option>`).join('')}</select>
+      <select onchange="data['${current}'][${i}].likelihood=+this.value">${[1,2,3,4,5].map(v=>`<option value="${v}"${f.likelihood===v?' selected':''}>${v}</option>`).join('')}</select>
+      <button onclick="data['${current}'].splice(${i},1);render()">×</button>
+    </div>`;
+  });
+}
+
+function addFactor(){
+  data[current].push({name:'',impact:3,likelihood:3});
+  render();
+}
+
+function showSummary(){
+  const s=document.getElementById('summary');
+  s.style.display='block';
+  const bars=document.getElementById('bars');
+  bars.innerHTML='';
+  let maxScore=0;
+  for(const cat in data){
+    const score=data[cat].reduce((s,f)=>s+f.impact*f.likelihood,0);
+    if(score>maxScore)maxScore=score;
+  }
+  for(const cat in data){
+    const score=data[cat].reduce((s,f)=>s+f.impact*f.likelihood,0);
+    const w=maxScore>0?Math.max(10,(score/maxScore)*100):10;
+    bars.innerHTML+=`<div class="bar-row"><span class="label">${cat}</span><div class="bar" style="width:${w}%;background:${colors[cat]}">${score}</div></div>`;
+  }
+}
+</script>
+</body>
+</html>

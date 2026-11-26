@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyber Kill Chain</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#0d1117;padding:20px;color:#c9d1d9}
+h2{text-align:center;color:#58a6ff;margin-bottom:6px;font-size:1.4rem}
+.subtitle{text-align:center;color:#8b949e;font-size:.82rem;margin-bottom:20px}
+.chain{max-width:800px;margin:0 auto;position:relative}
+.chain::before{content:'';position:absolute;left:30px;top:0;bottom:0;width:3px;background:linear-gradient(to bottom,#238636,#f0883e,#da3633);border-radius:2px}
+.phase{position:relative;padding:12px 12px 12px 60px;margin-bottom:12px;cursor:pointer;transition:all .2s}
+.phase:hover{transform:translateX(4px)}
+.phase .dot{position:absolute;left:21px;top:18px;width:20px;height:20px;border-radius:50%;border:3px solid #30363d;z-index:1;transition:all .2s}
+.phase:hover .dot{transform:scale(1.3)}
+.phase .content{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:14px;transition:all .2s}
+.phase:hover .content{border-color:#58a6ff;background:#1c2129}
+.phase.active .content{border-color:#58a6ff;background:#1c2129}
+.phase h3{font-size:.92rem;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.phase .num{background:#21262d;color:#8b949e;font-size:.7rem;padding:2px 6px;border-radius:4px;font-weight:600}
+.phase p{font-size:.78rem;color:#8b949e;line-height:1.4}
+.detail{max-height:0;overflow:hidden;transition:max-height .3s;font-size:.78rem;margin-top:0}
+.phase.active .detail{max-height:300px;margin-top:10px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.detail-card{background:#21262d;border-radius:6px;padding:8px;border-left:3px solid}
+.detail-card.attack{border-color:#da3633}
+.detail-card.defend{border-color:#238636}
+.detail-card h4{font-size:.78rem;margin-bottom:4px}
+.detail-card ul{font-size:.72rem;padding-left:14px;color:#8b949e}
+.legend{max-width:800px;margin:16px auto;display:flex;justify-content:center;gap:20px;font-size:.75rem}
+.legend span{display:flex;align-items:center;gap:4px}
+.legend .dot-s{width:10px;height:10px;border-radius:50%;display:inline-block}
+.source{text-align:center;font-size:.7rem;color:#484f58;margin-top:16px}
+</style>
+</head>
+<body>
+<h2>Cyber Kill Chain — Lockheed Martin Framework</h2>
+<p class="subtitle">Click each phase to see attack techniques and defensive controls.</p>
+
+<div class="chain" id="chain"></div>
+
+<div class="legend">
+  <span><span class="dot-s" style="background:#da3633"></span> Attack technique</span>
+  <span><span class="dot-s" style="background:#238636"></span> Defensive control</span>
+</div>
+
+<p class="source">Interactive Cyber Kill Chain — OTHM Level 7 Risk Management</p>
+
+<script>
+const phases=[
+  {name:'Reconnaissance',icon:'🔍',color:'#238636',desc:'Adversary identifies and selects targets; harvests email addresses, conference information, relationships.',
+   attacks:['OSINT gathering','Social media scraping','DNS enumeration','Port scanning'],
+   defends:['Web analytics','Threat intelligence feeds','Information sharing policies','Minimal public footprint']},
+  {name:'Weaponisation',icon:'⚒️',color:'#3fb950',desc:'Adversary couples a remote access trojan with an exploit into a deliverable payload (e.g. PDF, Office macro).',
+   attacks:['Exploit kit packaging','Trojan embedding','Macro obfuscation','Zero-day weaponisation'],
+   defends:['Malware analysis','Exploit databases','Signature updates','Threat intelligence']},
+  {name:'Delivery',icon:'📧',color:'#d29922',desc:'Adversary transmits the weapon to the target — email attachment, USB, watering hole website.',
+   attacks:['Spear-phishing emails','Watering hole sites','USB drops','Supply chain compromise'],
+   defends:['Email filtering','Web proxy','User awareness training','Endpoint detection']},
+  {name:'Exploitation',icon:'💥',color:'#f0883e',desc:'Weapon code triggers on the target, exploiting a vulnerability in an application or OS.',
+   attacks:['Buffer overflow','Zero-day exploit','Macro execution','Credential harvesting'],
+   defends:['Patch management','DEP/ASLR','Application whitelisting','Endpoint hardening']},
+  {name:'Installation',icon:'📥',color:'#f85149',desc:'Adversary installs a remote access trojan or backdoor to maintain persistence.',
+   attacks:['Backdoor installation','Registry modification','Rootkit deployment','Scheduled tasks'],
+   defends:['HIPS','Chroot jail / sandbox','AV monitoring','Privilege restriction']},
+  {name:'Command & Control',icon:'📡',color:'#da3633',desc:'Adversary establishes a channel to remotely control the implant inside the target environment.',
+   attacks:['DNS tunnelling','HTTPS beaconing','Social media C2','Encrypted channels'],
+   defends:['Network segmentation','DNS monitoring','SSL inspection','Egress filtering']},
+  {name:'Actions on Objectives',icon:'🎯',color:'#b62324',desc:'Adversary accomplishes their goal — data exfiltration, destruction, or lateral movement.',
+   attacks:['Data exfiltration','Ransomware deployment','Lateral movement','Privilege escalation'],
+   defends:['DLP systems','Incident response','Forensic analysis','Backup & recovery']}
+];
+
+const chain=document.getElementById('chain');
+phases.forEach((p,i)=>{
+  const div=document.createElement('div');
+  div.className='phase';
+  div.innerHTML=`<div class="dot" style="background:${p.color}"></div>
+    <div class="content">
+      <h3>${p.icon} ${p.name} <span class="num">${i+1}/7</span></h3>
+      <p>${p.desc}</p>
+      <div class="detail">
+        <div class="detail-grid">
+          <div class="detail-card attack"><h4>🔴 Attack Techniques</h4><ul>${p.attacks.map(a=>`<li>${a}</li>`).join('')}</ul></div>
+          <div class="detail-card defend"><h4>🟢 Defensive Controls</h4><ul>${p.defends.map(d=>`<li>${d}</li>`).join('')}</ul></div>
+        </div>
+      </div>
+    </div>`;
+  div.onclick=()=>{
+    const wasActive=div.classList.contains('active');
+    document.querySelectorAll('.phase').forEach(p=>p.classList.remove('active'));
+    if(!wasActive)div.classList.add('active');
+  };
+  chain.appendChild(div);
+});
+</script>
+</body>
+</html>

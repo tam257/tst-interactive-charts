@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Operational Resilience — Impact-Based Scenarios</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#f8f9fa;padding:20px;color:#333}
+h2{text-align:center;color:#1a237e;margin-bottom:6px;font-size:1.3rem}
+.subtitle{text-align:center;color:#666;font-size:.82rem;margin-bottom:18px}
+.framework{max-width:860px;margin:0 auto}
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+@media(max-width:600px){.pillars{grid-template-columns:repeat(2,1fr)}}
+.pillar{text-align:center;padding:14px 10px;border-radius:10px;cursor:pointer;transition:all .2s;border:2px solid transparent}
+.pillar:hover{transform:translateY(-2px);box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.pillar.active{border-color:#1a237e}
+.pillar .icon{font-size:1.6rem;margin-bottom:6px}
+.pillar h3{font-size:.82rem;line-height:1.3}
+.p1{background:#e3f2fd}.p2{background:#e8f5e9}.p3{background:#fff3e0}.p4{background:#fce4ec}
+.detail-panel{background:#fff;border-radius:10px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,.1);display:none;margin-bottom:16px}
+.detail-panel h3{font-size:1rem;margin-bottom:10px;color:#1a237e}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.step{flex:1;min-width:140px;background:#f5f5f5;border-radius:8px;padding:10px;text-align:center;position:relative}
+.step::after{content:'→';position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:#999;font-size:1rem}
+.step:last-child::after{content:''}
+.step .num{background:#1a237e;color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;margin-bottom:4px}
+.step p{font-size:.75rem;color:#555}
+.scenario-table{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:10px}
+.scenario-table th{background:#1a237e;color:#fff;padding:8px;text-align:left;font-weight:600}
+.scenario-table td{padding:8px;border-bottom:1px solid #eee}
+.scenario-table tr:hover{background:#f5f5f5}
+.tolerance-bar{height:8px;border-radius:4px;background:#e0e0e0;position:relative;margin-top:4px}
+.tolerance-fill{height:100%;border-radius:4px;transition:width .3s}
+.green{background:#4caf50}.amber{background:#ff9800}.red{background:#f44336}
+.source{text-align:center;font-size:.7rem;color:#999;margin-top:16px}
+</style>
+</head>
+<body>
+<h2>Operational Resilience — Impact-Based Scenarios</h2>
+<p class="subtitle">Click each pillar to explore the operational resilience framework (PRA SS1/21, FCA).</p>
+
+<div class="framework">
+  <div class="pillars">
+    <div class="pillar p1" onclick="showPillar(0)"><div class="icon">🏢</div><h3>Important Business Services</h3></div>
+    <div class="pillar p2" onclick="showPillar(1)"><div class="icon">⏱️</div><h3>Impact Tolerances</h3></div>
+    <div class="pillar p3" onclick="showPillar(2)"><div class="icon">🗺️</div><h3>Mapping & Testing</h3></div>
+    <div class="pillar p4" onclick="showPillar(3)"><div class="icon">📋</div><h3>Self-Assessment & Governance</h3></div>
+  </div>
+
+  <div class="detail-panel" id="detailPanel"></div>
+</div>
+
+<p class="source">Operational Resilience Framework — PRA SS1/21 & FCA — OTHM Level 7 Risk Management</p>
+
+<script>
+const pillars=[
+  {title:'Important Business Services',
+   steps:['Identify','Prioritise','Define boundaries','Map dependencies'],
+   desc:'Firms identify services whose disruption could cause harm to consumers, market integrity, or financial stability.',
+   scenarios:[
+     {service:'Payments Processing',tolerance:'2 hours',current:'4 hours',status:'red'},
+     {service:'Customer Onboarding',tolerance:'24 hours',current:'18 hours',status:'green'},
+     {service:'Lending Decisions',tolerance:'4 hours',current:'3 hours',status:'green'},
+     {service:'Claims Handling',tolerance:'8 hours',current:'10 hours',status:'amber'}
+   ]},
+  {title:'Impact Tolerances',
+   steps:['Set maximum disruption','Quantify harm','Board approval','Regular review'],
+   desc:'The maximum tolerable level of disruption to an important business service, measured as a time limit.',
+   scenarios:[
+     {service:'Retail Payments',tolerance:'Max 4 hrs',current:'Met in 95% scenarios',status:'green'},
+     {service:'Wholesale Settlement',tolerance:'Max 2 hrs',current:'Met in 80% scenarios',status:'amber'},
+     {service:'Insurance Claims',tolerance:'Max 24 hrs',current:'Met in 99% scenarios',status:'green'},
+     {service:'Mortgage Processing',tolerance:'Max 48 hrs',current:'Failed in stress test',status:'red'}
+   ]},
+  {title:'Mapping & Testing',
+   steps:['Map resources','Identify vulnerabilities','Scenario test','Remediate gaps'],
+   desc:'Map the people, processes, technology, facilities and information that support each important business service.',
+   scenarios:[
+     {service:'Cloud dependency',tolerance:'Single-region',current:'Multi-region planned',status:'amber'},
+     {service:'Third-party vendor',tolerance:'Dual-source',current:'Single vendor',status:'red'},
+     {service:'Staff concentration',tolerance:'2+ locations',current:'3 offices',status:'green'},
+     {service:'Data centre',tolerance:'Active-active',current:'Active-passive',status:'amber'}
+   ]},
+  {title:'Self-Assessment & Governance',
+   steps:['Board oversight','Annual review','Regulatory report','Continuous improvement'],
+   desc:'Board-approved self-assessment demonstrating the firm can remain within impact tolerances for each important business service.',
+   scenarios:[
+     {service:'Board reporting',tolerance:'Quarterly',current:'Quarterly',status:'green'},
+     {service:'Scenario testing',tolerance:'Annual',current:'Biennial',status:'amber'},
+     {service:'Third-party review',tolerance:'Annual',current:'Not scheduled',status:'red'},
+     {service:'Lessons learned',tolerance:'Post-incident',current:'In place',status:'green'}
+   ]}
+];
+
+function showPillar(idx){
+  document.querySelectorAll('.pillar').forEach((p,i)=>p.classList.toggle('active',i===idx));
+  const panel=document.getElementById('detailPanel');
+  panel.style.display='block';
+  const p=pillars[idx];
+
+  panel.innerHTML=`<h3>${p.title}</h3><p style="font-size:.82rem;color:#555;margin-bottom:12px">${p.desc}</p>
+    <div class="steps">${p.steps.map((s,i)=>`<div class="step"><div class="num">${i+1}</div><p>${s}</p></div>`).join('')}</div>
+    <table class="scenario-table">
+      <tr><th>Service / Area</th><th>Tolerance</th><th>Current State</th><th>Status</th></tr>
+      ${p.scenarios.map(s=>`<tr><td>${s.service}</td><td>${s.tolerance}</td><td>${s.current}</td><td><div class="tolerance-bar"><div class="tolerance-fill ${s.status}" style="width:${s.status==='green'?'100':s.status==='amber'?'60':'30'}%"></div></div></td></tr>`).join('')}
+    </table>`;
+}
+</script>
+</body>
+</html>

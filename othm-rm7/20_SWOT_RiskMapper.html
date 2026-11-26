@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SWOT Risk Mapper</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#f8f9fa;padding:20px;color:#333}
+h2{text-align:center;color:#1a237e;margin-bottom:6px;font-size:1.4rem}
+.subtitle{text-align:center;color:#666;font-size:.82rem;margin-bottom:16px}
+.matrix{display:grid;grid-template-columns:1fr 1fr;gap:2px;max-width:800px;margin:0 auto;background:#ddd;border-radius:12px;overflow:hidden}
+.quadrant{padding:16px;min-height:200px;position:relative}
+.quadrant h3{font-size:.95rem;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.q-s{background:#e8f5e9}.q-w{background:#ffebee}.q-o{background:#e3f2fd}.q-t{background:#fff8e1}
+.item{background:rgba(255,255,255,.8);border-radius:6px;padding:6px 10px;margin-bottom:6px;font-size:.8rem;display:flex;justify-content:space-between;align-items:center;cursor:pointer;transition:all .15s}
+.item:hover{background:rgba(255,255,255,1);box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.item .risk-badge{font-size:.7rem;padding:2px 6px;border-radius:10px;color:#fff;font-weight:600}
+.risk-low{background:#4caf50}.risk-med{background:#ff9800}.risk-high{background:#f44336}
+.add-row{display:flex;gap:6px;margin-top:8px}
+.add-row input{flex:1;padding:5px 8px;border:1px solid #ccc;border-radius:6px;font-size:.8rem}
+.add-row button{background:#333;color:#fff;border:none;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:.8rem}
+.del{background:none;border:none;cursor:pointer;color:#999;font-size:.9rem}
+.del:hover{color:#f44336}
+.risk-panel{max-width:800px;margin:16px auto;background:#fff;border-radius:10px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.1);display:none}
+.risk-panel h3{margin-bottom:10px;font-size:1rem}
+.risk-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;font-size:.82rem}
+.risk-card{padding:10px;border-radius:8px;border-left:4px solid}
+.risk-card.so{border-color:#4caf50;background:#f1f8e9}
+.risk-card.wt{border-color:#f44336;background:#fce4ec}
+.risk-card.wo{border-color:#ff9800;background:#fff3e0}
+.risk-card.st{border-color:#2196f3;background:#e3f2fd}
+.risk-card h4{font-size:.85rem;margin-bottom:4px}
+.source{text-align:center;font-size:.7rem;color:#999;margin-top:16px}
+</style>
+</head>
+<body>
+<h2>SWOT Risk Mapper</h2>
+<p class="subtitle">Add items to each quadrant, then click "Map Risks" to see risk intersections.</p>
+
+<div class="matrix">
+  <div class="quadrant q-s" id="strengths">
+    <h3>💪 Strengths</h3>
+    <div class="items" id="s-items"></div>
+    <div class="add-row"><input id="s-input" placeholder="Add strength..." onkeydown="if(event.key==='Enter')addItem('S')"><button onclick="addItem('S')">+</button></div>
+  </div>
+  <div class="quadrant q-w" id="weaknesses">
+    <h3>⚠️ Weaknesses</h3>
+    <div class="items" id="w-items"></div>
+    <div class="add-row"><input id="w-input" placeholder="Add weakness..." onkeydown="if(event.key==='Enter')addItem('W')"><button onclick="addItem('W')">+</button></div>
+  </div>
+  <div class="quadrant q-o" id="opportunities">
+    <h3>🚀 Opportunities</h3>
+    <div class="items" id="o-items"></div>
+    <div class="add-row"><input id="o-input" placeholder="Add opportunity..." onkeydown="if(event.key==='Enter')addItem('O')"><button onclick="addItem('O')">+</button></div>
+  </div>
+  <div class="quadrant q-t" id="threats">
+    <h3>🔥 Threats</h3>
+    <div class="items" id="t-items"></div>
+    <div class="add-row"><input id="t-input" placeholder="Add threat..." onkeydown="if(event.key==='Enter')addItem('T')"><button onclick="addItem('T')">+</button></div>
+  </div>
+</div>
+
+<div style="text-align:center;margin-top:14px"><button onclick="mapRisks()" style="padding:10px 24px;background:#1a237e;color:#fff;border:none;border-radius:8px;font-size:.9rem;cursor:pointer;font-weight:600">Map Risks</button></div>
+
+<div class="risk-panel" id="riskPanel">
+  <h3>TOWS Risk Matrix</h3>
+  <div class="risk-grid" id="riskGrid"></div>
+</div>
+
+<p class="source">Interactive SWOT Risk Mapper — OTHM Level 7 Risk Management</p>
+
+<script>
+const data={S:['Strong brand','Experienced team'],W:['Limited capital','Outdated systems'],O:['Market expansion','New technology'],T:['Regulatory change','New competitors']};
+
+function renderAll(){
+  for(const q of ['S','W','O','T']){
+    const el=document.getElementById(q.toLowerCase()+'-items');
+    el.innerHTML=data[q].map((item,i)=>`<div class="item"><span>${item}</span><button class="del" onclick="data['${q}'].splice(${i},1);renderAll()">×</button></div>`).join('');
+  }
+}
+
+function addItem(q){
+  const input=document.getElementById(q.toLowerCase()+'-input');
+  if(input.value.trim()){data[q].push(input.value.trim());input.value='';renderAll();}
+}
+
+function mapRisks(){
+  const panel=document.getElementById('riskPanel');
+  panel.style.display='block';
+  const grid=document.getElementById('riskGrid');
+  grid.innerHTML='';
+
+  const combos=[
+    {cls:'so',title:'SO — Maxi-Maxi',desc:'Use strengths to exploit opportunities',a:'S',b:'O',color:'#4caf50'},
+    {cls:'st',title:'ST — Maxi-Mini',desc:'Use strengths to counter threats',a:'S',b:'T',color:'#2196f3'},
+    {cls:'wo',title:'WO — Mini-Maxi',desc:'Overcome weaknesses via opportunities',a:'W',b:'O',color:'#ff9800'},
+    {cls:'wt',title:'WT — Mini-Mini',desc:'Minimise weaknesses and avoid threats',a:'W',b:'T',color:'#f44336'}
+  ];
+
+  combos.forEach(c=>{
+    const pairs=[];
+    data[c.a].forEach(a=>{data[c.b].forEach(b=>{pairs.push(`${a} × ${b}`);});});
+    grid.innerHTML+=`<div class="risk-card ${c.cls}"><h4>${c.title}</h4><p style="font-size:.75rem;color:#666;margin-bottom:6px">${c.desc}</p>${pairs.slice(0,4).map(p=>`<div style="font-size:.78rem;padding:2px 0">• ${p}</div>`).join('')}${pairs.length>4?`<div style="font-size:.72rem;color:#999">+${pairs.length-4} more</div>`:''}</div>`;
+  });
+}
+
+renderAll();
+</script>
+</body>
+</html>
