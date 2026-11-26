@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fraud Triangle & Fraud Diamond</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Calibri,Arial,sans-serif;background:#f8f9fa;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px}
+.container{max-width:700px;width:100%;background:#fff;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.1);padding:25px}
+h1{text-align:center;color:#1F3864;font-size:1.2em;margin-bottom:5px}
+.subtitle{text-align:center;color:#666;font-size:.8em;margin-bottom:15px}
+.tabs{display:flex;gap:5px;margin-bottom:15px;justify-content:center}
+.tab{padding:8px 20px;border-radius:6px;cursor:pointer;font-size:.82em;font-weight:600;border:2px solid #ddd;background:#fff;transition:all .3s}
+.tab.active{background:#1F3864;color:#fff;border-color:#1F3864}
+.tab:hover:not(.active){background:#f0f4ff}
+svg{display:block;margin:0 auto}
+.detail{margin-top:12px;padding:12px;background:#f0f4ff;border-radius:8px;min-height:50px;font-size:.78em;color:#333;line-height:1.5}
+.source{text-align:center;color:#999;font-size:.68em;margin-top:10px}
+#diamond{display:none}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Fraud Triangle & Fraud Diamond</h1>
+<p class="subtitle">Click each element for details</p>
+<div class="tabs">
+<div class="tab active" id="tabT" onclick="switchTab('triangle')">Fraud Triangle (Cressey, 1953)</div>
+<div class="tab" id="tabD" onclick="switchTab('diamond')">Fraud Diamond (Wolfe & Hermanson, 2004)</div>
+</div>
+<svg id="triangle" viewBox="0 0 400 350" width="100%" style="max-width:400px">
+<polygon points="200,30 50,300 350,300" fill="rgba(198,40,40,0.08)" stroke="#C62828" stroke-width="2"/>
+<circle cx="200" cy="50" r="35" fill="#C62828" style="cursor:pointer" onclick="show('p')"/>
+<text x="200" y="45" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" style="pointer-events:none">Perceived</text>
+<text x="200" y="58" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" style="pointer-events:none">Pressure</text>
+<circle cx="70" cy="285" r="35" fill="#E65100" style="cursor:pointer" onclick="show('o')"/>
+<text x="70" y="280" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" style="pointer-events:none">Perceived</text>
+<text x="70" y="293" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" style="pointer-events:none">Opportunity</text>
+<circle cx="330" cy="285" r="35" fill="#2F5496" style="cursor:pointer" onclick="show('r')"/>
+<text x="330" y="280" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" style="pointer-events:none">Rationali-</text>
+<text x="330" y="293" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" style="pointer-events:none">sation</text>
+<text x="200" y="200" text-anchor="middle" fill="#C62828" font-size="16" font-weight="800">FRAUD</text>
+</svg>
+<svg id="diamond" viewBox="0 0 400 400" width="100%" style="max-width:400px">
+<polygon points="200,20 380,200 200,380 20,200" fill="rgba(198,40,40,0.08)" stroke="#C62828" stroke-width="2"/>
+<circle cx="200" cy="40" r="32" fill="#C62828" style="cursor:pointer" onclick="show('p')"/>
+<text x="200" y="35" text-anchor="middle" fill="#fff" font-size="9" font-weight="700" style="pointer-events:none">Perceived</text>
+<text x="200" y="47" text-anchor="middle" fill="#fff" font-size="9" font-weight="700" style="pointer-events:none">Pressure</text>
+<circle cx="365" cy="200" r="32" fill="#E65100" style="cursor:pointer" onclick="show('o')"/>
+<text x="365" y="195" text-anchor="middle" fill="#fff" font-size="9" font-weight="700" style="pointer-events:none">Perceived</text>
+<text x="365" y="207" text-anchor="middle" fill="#fff" font-size="9" font-weight="700" style="pointer-events:none">Opportunity</text>
+<circle cx="200" cy="365" r="32" fill="#2F5496" style="cursor:pointer" onclick="show('r')"/>
+<text x="200" y="360" text-anchor="middle" fill="#fff" font-size="9" font-weight="700" style="pointer-events:none">Rationali-</text>
+<text x="200" y="372" text-anchor="middle" fill="#fff" font-size="9" font-weight="700" style="pointer-events:none">sation</text>
+<circle cx="35" cy="200" r="32" fill="#4CAF50" style="cursor:pointer" onclick="show('c')"/>
+<text x="35" y="197" text-anchor="middle" fill="#fff" font-size="9" font-weight="700" style="pointer-events:none">Capability</text>
+<text x="200" y="205" text-anchor="middle" fill="#C62828" font-size="16" font-weight="800">FRAUD</text>
+</svg>
+<div class="detail" id="detail">Click any element in the triangle or diamond to explore its role in fraud risk and how organisations can address it.</div>
+<p class="source">Sources: Cressey, D.R. (1953) <em>Other People's Money</em>; Wolfe, D.T. & Hermanson, D.R. (2004) <em>CPA Journal</em>, 74(12). See: <a href="https://www.acfe.com/" target="_blank">ACFE</a></p>
+</div>
+<script>
+const info={
+p:'<strong>Perceived Pressure (Incentive/Motivation)</strong><br>The individual faces financial pressure, personal problems, or unrealistic performance targets that create motivation to commit fraud. Examples include: personal debt, gambling addiction, substance abuse, bonus targets tied to unrealistic revenue figures, fear of losing employment. Wirecard case (2020): management faced intense pressure to show continuous revenue growth. <strong>Mitigation:</strong> Employee assistance programmes (EAP), reasonable target-setting, anonymous reporting channels, monitoring lifestyle changes.',
+o:'<strong>Perceived Opportunity</strong><br>The individual believes they can commit fraud without being detected. This arises from: weak internal controls, lack of segregation of duties, inadequate supervision, complex organisational structures, insufficient audit coverage. <strong>Mitigation:</strong> Strong internal controls (COSO Internal Control framework), segregation of duties, independent internal audit (IIA Standards 2024), mandatory job rotation, surprise audits, continuous monitoring and data analytics, whistleblowing hotlines (PIDA 1998, FCA rules).',
+r:'<strong>Rationalisation</strong><br>The individual justifies the fraud to themselves: "I\'m only borrowing it", "The company owes me", "Everyone does it", "No one gets hurt", "I\'ll pay it back when I get my bonus." Cognitive dissonance reduction allows fundamentally honest people to commit dishonest acts. <strong>Mitigation:</strong> Strong ethical culture and tone from the top (FRC Guidance on Board Effectiveness), code of conduct with real enforcement, ethics training, visible consequences for misconduct, speaking-up culture.',
+c:'<strong>Capability (4th element — Fraud Diamond)</strong><br>Added by Wolfe & Hermanson (2004). Not everyone with pressure, opportunity, and rationalisation commits fraud — the individual also needs the <em>capability</em>: position/authority within the organisation, intelligence to exploit control weaknesses, ego/confidence to avoid detection, coercion skills to involve others, ability to manage stress of deception. Example: Bernie Madoff had decades of industry experience, SEC connections, and charismatic authority that enabled his Ponzi scheme. <strong>Mitigation:</strong> Enhanced due diligence on senior hires, robust background checks, mandatory cooling-off periods, dual authorisation for high-risk transactions, rotation of key personnel.'
+};
+function show(key){document.getElementById('detail').innerHTML=info[key]}
+function switchTab(view){
+document.getElementById('triangle').style.display=view==='triangle'?'block':'none';
+document.getElementById('diamond').style.display=view==='diamond'?'block':'none';
+document.getElementById('tabT').className='tab'+(view==='triangle'?' active':'');
+document.getElementById('tabD').className='tab'+(view==='diamond'?' active':'');
+}
+</script>
+</body>
+</html>

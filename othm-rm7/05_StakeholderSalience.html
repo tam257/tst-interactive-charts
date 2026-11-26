@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stakeholder Salience Model (Mitchell, Agle & Wood, 1997)</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Calibri,Arial,sans-serif;background:#f8f9fa;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px}
+.container{max-width:750px;width:100%;background:#fff;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.1);padding:30px}
+h1{text-align:center;color:#1F3864;font-size:1.2em;margin-bottom:5px}
+.subtitle{text-align:center;color:#666;font-size:.8em;margin-bottom:15px}
+svg{display:block;margin:0 auto}
+.detail{margin-top:15px;padding:15px;background:#f0f4ff;border-radius:8px;min-height:50px;font-size:.8em;color:#333;line-height:1.5}
+.source{text-align:center;color:#999;font-size:.7em;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Stakeholder Salience Model</h1>
+<p class="subtitle">Mitchell, Agle & Wood (1997) — Click each region</p>
+<svg viewBox="0 0 500 450" width="100%" style="max-width:500px">
+<!-- Circles -->
+<circle cx="200" cy="170" r="130" fill="rgba(47,84,150,0.15)" stroke="#2F5496" stroke-width="2"/>
+<circle cx="300" cy="170" r="130" fill="rgba(46,125,50,0.15)" stroke="#2E7D32" stroke-width="2"/>
+<circle cx="250" cy="280" r="130" fill="rgba(249,168,37,0.15)" stroke="#F9A825" stroke-width="2"/>
+<!-- Labels for circles -->
+<text x="120" y="100" font-size="14" font-weight="700" fill="#2F5496">POWER</text>
+<text x="330" y="100" font-size="14" font-weight="700" fill="#2E7D32">LEGITIMACY</text>
+<text x="215" y="410" font-size="14" font-weight="700" fill="#B8860B">URGENCY</text>
+<!-- Clickable regions -->
+<circle cx="155" cy="150" r="30" fill="transparent" style="cursor:pointer" onclick="show(1)"/>
+<text x="155" y="145" text-anchor="middle" font-size="11" fill="#2F5496" font-weight="600" style="pointer-events:none">1</text>
+<text x="155" y="160" text-anchor="middle" font-size="8" fill="#666" style="pointer-events:none">Dormant</text>
+
+<circle cx="345" cy="150" r="30" fill="transparent" style="cursor:pointer" onclick="show(2)"/>
+<text x="345" y="145" text-anchor="middle" font-size="11" fill="#2E7D32" font-weight="600" style="pointer-events:none">2</text>
+<text x="345" y="160" text-anchor="middle" font-size="8" fill="#666" style="pointer-events:none">Discretionary</text>
+
+<circle cx="250" cy="340" r="30" fill="transparent" style="cursor:pointer" onclick="show(3)"/>
+<text x="250" y="335" text-anchor="middle" font-size="11" fill="#B8860B" font-weight="600" style="pointer-events:none">3</text>
+<text x="250" y="350" text-anchor="middle" font-size="8" fill="#666" style="pointer-events:none">Demanding</text>
+
+<circle cx="230" cy="140" r="25" fill="transparent" style="cursor:pointer" onclick="show(4)"/>
+<text x="230" y="135" text-anchor="middle" font-size="11" fill="#1F3864" font-weight="700" style="pointer-events:none">4</text>
+<text x="230" y="150" text-anchor="middle" font-size="7" fill="#333" style="pointer-events:none">Dominant</text>
+
+<circle cx="180" cy="240" r="25" fill="transparent" style="cursor:pointer" onclick="show(5)"/>
+<text x="180" y="235" text-anchor="middle" font-size="11" fill="#C62828" font-weight="700" style="pointer-events:none">5</text>
+<text x="180" y="250" text-anchor="middle" font-size="7" fill="#333" style="pointer-events:none">Dangerous</text>
+
+<circle cx="310" cy="240" r="25" fill="transparent" style="cursor:pointer" onclick="show(6)"/>
+<text x="310" y="235" text-anchor="middle" font-size="11" fill="#E65100" font-weight="700" style="pointer-events:none">6</text>
+<text x="310" y="250" text-anchor="middle" font-size="7" fill="#333" style="pointer-events:none">Dependent</text>
+
+<circle cx="250" cy="210" r="30" fill="rgba(244,67,54,0.2)" stroke="#F44336" stroke-width="2" style="cursor:pointer" onclick="show(7)"/>
+<text x="250" y="205" text-anchor="middle" font-size="12" fill="#C62828" font-weight="800" style="pointer-events:none">7</text>
+<text x="250" y="220" text-anchor="middle" font-size="8" fill="#C62828" font-weight="700" style="pointer-events:none">DEFINITIVE</text>
+</svg>
+<div class="detail" id="detail">Click a numbered region to see the stakeholder type, attributes, and management approach.</div>
+<p class="source">Source: Mitchell, R.K., Agle, B.R. & Wood, D.J. (1997) AMR, 22(4). DOI: <a href="https://doi.org/10.5465/amr.1997.9711022105" target="_blank">10.5465/amr.1997.9711022105</a></p>
+</div>
+<script>
+const info={
+1:'<strong>1. Dormant Stakeholder</strong> (Power only)<br>Has power but no legitimate claim or urgent need. Example: a large institutional investor who is not currently engaged with the company. Management approach: Monitor — their power could become activated if they acquire legitimacy or urgency.',
+2:'<strong>2. Discretionary Stakeholder</strong> (Legitimacy only)<br>Has a legitimate claim but no power or urgency. Example: a local charity that benefits from the company\'s CSR programme. Management approach: Engage voluntarily — often the target of corporate philanthropy.',
+3:'<strong>3. Demanding Stakeholder</strong> (Urgency only)<br>Has an urgent claim but no power or legitimacy. Example: a lone protester making strident but unsubstantiated demands. Management approach: Monitor — do not ignore, as they may gain power or legitimacy through alliances or media attention.',
+4:'<strong>4. Dominant Stakeholder</strong> (Power + Legitimacy)<br>Has both power and legitimacy but no immediate urgency. Example: the board of directors, major shareholders, key regulators. Management approach: Prioritise — these stakeholders expect and deserve attention. Their claims will be acted upon through formal governance mechanisms.',
+5:'<strong>5. Dangerous Stakeholder</strong> (Power + Urgency)<br>Has power and urgency but lacks legitimacy. Example: hostile activists, corporate raiders, entities using coercive or violent tactics. Management approach: Exercise caution — these stakeholders may resort to coercion or force. Manage the relationship carefully to avoid escalation.',
+6:'<strong>6. Dependent Stakeholder</strong> (Legitimacy + Urgency)<br>Has a legitimate and urgent claim but lacks the power to enforce it. Example: local communities affected by an environmental incident, vulnerable consumers. Management approach: Provide advocacy — these stakeholders depend on others (government, media, NGOs) to amplify their voice.',
+7:'<strong>7. DEFINITIVE Stakeholder</strong> (Power + Legitimacy + Urgency)<br>Possesses all three attributes — commands <em>immediate</em> managerial attention. Example: a regulator issuing an enforcement notice, employees striking over safety concerns, a major customer threatening to leave. Management approach: Highest priority — respond immediately with full engagement.'
+};
+function show(n){document.getElementById('detail').innerHTML=info[n]}
+</script>
+</body>
+</html>

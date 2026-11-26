@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Risk Register Builder</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Calibri,Arial,sans-serif;background:#f8f9fa;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px}
+.container{max-width:900px;width:100%;background:#fff;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.1);padding:25px}
+h1{text-align:center;color:#1F3864;font-size:1.2em;margin-bottom:15px}
+.form{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr auto;gap:6px;align-items:end;margin-bottom:12px}
+.form label{font-size:.7em;font-weight:600;color:#333;display:block;margin-bottom:2px}
+.form input,.form select{padding:6px;border:1px solid #ddd;border-radius:4px;font-size:.8em;width:100%}
+.add{background:#1F3864;color:#fff;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:600;font-size:.8em;height:32px}
+.add:hover{background:#15294d}
+table{width:100%;border-collapse:collapse;font-size:.75em;margin-bottom:12px}
+th{background:#1F3864;color:#fff;padding:8px 6px;text-align:left;font-weight:600}
+td{padding:6px;border-bottom:1px solid #eee}
+.score{font-weight:700;padding:4px 8px;border-radius:4px;text-align:center;color:#fff;font-size:.85em}
+.s-low{background:#4CAF50}.s-med{background:#FFC107;color:#333}.s-high{background:#FF9800}.s-crit{background:#F44336}
+.del{background:none;border:none;color:#C62828;cursor:pointer;font-size:1.1em}
+.heatmap{display:grid;grid-template-columns:30px repeat(5,1fr);grid-template-rows:repeat(5,40px) 20px;gap:2px;max-width:350px;margin:0 auto}
+.hm-cell{display:flex;align-items:center;justify-content:center;border-radius:4px;font-size:.7em;font-weight:700;color:#fff;cursor:default;position:relative}
+.hm-label{font-size:.65em;color:#666;display:flex;align-items:center;justify-content:center;font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:#fff;border:1px solid rgba(0,0,0,.3);position:absolute}
+.stats{display:flex;gap:15px;justify-content:center;margin-top:12px}
+.stat{text-align:center}.stat .n{font-size:1.4em;font-weight:700}.stat .l{font-size:.7em;color:#666}
+.source{text-align:center;color:#999;font-size:.68em;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Interactive Risk Register Builder with Live Heatmap</h1>
+<div class="form">
+<div><label>Risk Description</label><input id="desc" placeholder="e.g. Cyber attack on payment system"></div>
+<div><label>Category</label><select id="cat"><option>Strategic</option><option>Financial</option><option>Operational</option><option>Compliance</option><option>Reputational</option><option>IT/Cyber</option></select></div>
+<div><label>Likelihood (1-5)</label><select id="lik"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+<div><label>Impact (1-5)</label><select id="imp"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+<div><label>Owner</label><input id="own" placeholder="e.g. CRO" style="width:80px"></div>
+<div><label>&nbsp;</label><button class="add" onclick="addRisk()">+ Add</button></div>
+</div>
+<table>
+<thead><tr><th>#</th><th>Risk</th><th>Category</th><th>L</th><th>I</th><th>Score</th><th>Rating</th><th>Owner</th><th></th></tr></thead>
+<tbody id="tbody"></tbody>
+</table>
+<h2 style="text-align:center;color:#1F3864;font-size:.9em;margin:15px 0 8px;">Live Risk Heatmap</h2>
+<div class="heatmap" id="heatmap"></div>
+<div class="stats" id="stats"></div>
+<p class="source">Based on ISO 31000:2018 risk assessment methodology. Colour coding: Green (1-4), Yellow (5-9), Orange (10-16), Red (20-25).</p>
+</div>
+<script>
+let risks=[];let nextId=1;
+function rating(s){if(s<=4)return{c:'s-low',t:'Low'};if(s<=9)return{c:'s-med',t:'Medium'};if(s<=16)return{c:'s-high',t:'High'};return{c:'s-crit',t:'Critical'}}
+function addRisk(){
+const d=document.getElementById('desc').value.trim();if(!d)return;
+risks.push({id:nextId++,desc:d,cat:document.getElementById('cat').value,lik:+document.getElementById('lik').value,imp:+document.getElementById('imp').value,own:document.getElementById('own').value});
+document.getElementById('desc').value='';render();
+}
+function delRisk(id){risks=risks.filter(r=>r.id!==id);render()}
+function render(){
+const tb=document.getElementById('tbody');
+tb.innerHTML=risks.map(r=>{const s=r.lik*r.imp;const rt=rating(s);return`<tr><td>${r.id}</td><td>${r.desc}</td><td>${r.cat}</td><td>${r.lik}</td><td>${r.imp}</td><td><span class="score ${rt.c}">${s}</span></td><td>${rt.t}</td><td>${r.own}</td><td><button class="del" onclick="delRisk(${r.id})">×</button></td></tr>`}).join('');
+// Heatmap
+const hm=document.getElementById('heatmap');hm.innerHTML='';
+const colors=[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]];
+const dots=[[],[],[],[],[]];
+risks.forEach(r=>{colors[5-r.lik][r.imp-1]++;dots[5-r.lik]=dots[5-r.lik]||[];dots[5-r.lik][r.imp-1]=(dots[5-r.lik][r.imp-1]||0)+1});
+for(let row=0;row<5;row++){
+hm.innerHTML+=`<div class="hm-label">${5-row}</div>`;
+for(let col=0;col<5;col++){
+const s=(5-row)*(col+1);const rt=rating(s);
+const bg=s<=4?'#4CAF50':s<=9?'#FFC107':s<=16?'#FF9800':'#F44336';
+const count=colors[row][col];
+hm.innerHTML+=`<div class="hm-cell" style="background:${bg}" title="L${5-row}×I${col+1}=${s}">${count>0?count:''}</div>`;
+}}
+for(let col=0;col<5;col++)hm.innerHTML+=`<div></div><div class="hm-label">${col+1}</div>`;
+// Stats
+const st=document.getElementById('stats');
+const tot=risks.length;const crit=risks.filter(r=>r.lik*r.imp>=20).length;
+const high=risks.filter(r=>{const s=r.lik*r.imp;return s>=10&&s<20}).length;
+const avg=tot?Math.round(risks.reduce((a,r)=>a+r.lik*r.imp,0)/tot*10)/10:0;
+st.innerHTML=`<div class="stat"><div class="n">${tot}</div><div class="l">Total Risks</div></div><div class="stat"><div class="n" style="color:#F44336">${crit}</div><div class="l">Critical</div></div><div class="stat"><div class="n" style="color:#FF9800">${high}</div><div class="l">High</div></div><div class="stat"><div class="n" style="color:#2F5496">${avg}</div><div class="l">Avg Score</div></div>`;
+}
+// Pre-populate with example risks
+[{desc:'Ransomware attack on core systems',cat:'IT/Cyber',lik:4,imp:5,own:'CISO'},
+{desc:'Key supplier insolvency',cat:'Operational',lik:3,imp:4,own:'CPO'},
+{desc:'Regulatory fine for AML breach',cat:'Compliance',lik:2,imp:5,own:'MLRO'},
+{desc:'Interest rate spike >200bps',cat:'Financial',lik:3,imp:3,own:'CFO'},
+{desc:'Competitor market disruption',cat:'Strategic',lik:4,imp:3,own:'CEO'},
+{desc:'Customer data breach >10k records',cat:'IT/Cyber',lik:3,imp:5,own:'DPO'}
+].forEach(r=>{risks.push({id:nextId++,...r})});
+render();
+</script>
+</body>
+</html>

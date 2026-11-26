@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Decision Tree — EMV Analysis</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Calibri,Arial,sans-serif;background:#f8f9fa;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px}
+.container{max-width:900px;width:100%;background:#fff;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.1);padding:25px}
+h1{text-align:center;color:#1F3864;font-size:1.2em;margin-bottom:5px}
+.subtitle{text-align:center;color:#666;font-size:.8em;margin-bottom:15px}
+canvas{width:100%;border:1px solid #eee;border-radius:8px;background:#fafbfc}
+.controls{display:flex;gap:12px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.control{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.75em}
+.control label{font-weight:600;color:#333}
+.control input{width:80px;text-align:center;padding:4px;border:1px solid #ddd;border-radius:4px}
+.btn{background:#1F3864;color:#fff;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;font-size:.8em;font-weight:600;align-self:flex-end}
+.btn:hover{background:#15294d}
+.result{margin-top:12px;padding:12px;border-radius:8px;font-size:.82em;line-height:1.6}
+.result.go{background:#E8F5E9;border-left:4px solid #4CAF50}
+.result.nogo{background:#FFEBEE;border-left:4px solid #F44336}
+.note{margin-top:10px;padding:10px;background:#FFF3E0;border-radius:8px;font-size:.72em;color:#E65100;line-height:1.5}
+.source{text-align:center;color:#999;font-size:.68em;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Decision Tree — Expected Monetary Value (EMV)</h1>
+<p class="subtitle">New product launch risk analysis — adjust parameters below</p>
+<canvas id="tree" height="320"></canvas>
+<div class="controls">
+<div class="control"><label>Investment (£m)</label><input type="number" id="invest" value="5" min="0.1" max="100" step="0.5"></div>
+<div class="control"><label>Success Revenue (£m)</label><input type="number" id="rev" value="20" min="1" max="200" step="1"></div>
+<div class="control"><label>P(Success) %</label><input type="number" id="psucc" value="60" min="1" max="99" step="1"></div>
+<div class="control"><label>Failure Recovery (£m)</label><input type="number" id="recov" value="2" min="0" max="50" step="0.5"></div>
+<button class="btn" onclick="calc()">Recalculate EMV</button>
+</div>
+<div class="result" id="result"></div>
+<div class="note"><strong>EMV Rule:</strong> Choose the option with the highest Expected Monetary Value. EMV = Σ (Probability × Payoff) for each outcome. This is a risk-neutral decision criterion — it does not account for risk aversion. For risk-averse decision-makers, consider Expected Utility Theory (von Neumann & Morgenstern, 1944) or Prospect Theory (Kahneman & Tversky, 1979).</div>
+<p class="source">Source: PMI PMBOK 7th ed.; APM Body of Knowledge 7th ed. See: Kahneman & Tversky (1979) <em>Econometrica</em>. DOI: <a href="https://doi.org/10.2307/1914185" target="_blank">10.2307/1914185</a></p>
+</div>
+<script>
+const canvas=document.getElementById('tree');
+const ctx=canvas.getContext('2d');
+function calc(){
+const W=canvas.width=canvas.offsetWidth;const H=canvas.height=320;
+const inv=parseFloat(document.getElementById('invest').value);
+const rev=parseFloat(document.getElementById('rev').value);
+const ps=parseInt(document.getElementById('psucc').value)/100;
+const pf=1-ps;
+const recov=parseFloat(document.getElementById('recov').value);
+const payoffSuccess=rev-inv;
+const payoffFail=recov-inv;
+const emvGo=ps*payoffSuccess+pf*payoffFail;
+const emvNoGo=0;
+ctx.clearRect(0,0,W,H);
+// Decision node
+const dx=80,dy=H/2;
+ctx.fillStyle='#1F3864';ctx.fillRect(dx-15,dy-15,30,30);
+ctx.fillStyle='#fff';ctx.font='bold 14px Segoe UI';ctx.textAlign='center';ctx.fillText('D',dx,dy+5);
+// Go branch
+const cx=W*0.4,cy1=H*0.25,cy2=H*0.75;
+ctx.strokeStyle='#2E7D32';ctx.lineWidth=2.5;
+ctx.beginPath();ctx.moveTo(dx+15,dy);ctx.lineTo(cx,cy1);ctx.stroke();
+ctx.fillStyle='#2E7D32';ctx.font='bold 11px Segoe UI';ctx.textAlign='left';
+ctx.fillText('GO (Invest £'+inv+'m)',dx+25,dy-25);
+// Chance node
+ctx.fillStyle='#FF9800';ctx.beginPath();ctx.arc(cx,cy1,15,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#fff';ctx.font='bold 12px Segoe UI';ctx.textAlign='center';ctx.fillText('C',cx,cy1+4);
+// Success
+const ex=W*0.75,ey1=H*0.1,ey2=H*0.4;
+ctx.strokeStyle='#4CAF50';ctx.lineWidth=2;
+ctx.beginPath();ctx.moveTo(cx+15,cy1);ctx.lineTo(ex,ey1);ctx.stroke();
+ctx.fillStyle='#4CAF50';ctx.font='11px Segoe UI';ctx.textAlign='left';
+ctx.fillText('Success (p='+(ps*100).toFixed(0)+'%)',cx+20,cy1-15);
+// Success payoff
+ctx.fillStyle='#333';ctx.font='bold 12px Segoe UI';
+ctx.fillText('£'+rev+'m - £'+inv+'m = +£'+payoffSuccess.toFixed(1)+'m',ex+5,ey1+5);
+// Failure
+ctx.strokeStyle='#F44336';ctx.lineWidth=2;
+ctx.beginPath();ctx.moveTo(cx+15,cy1);ctx.lineTo(ex,ey2);ctx.stroke();
+ctx.fillStyle='#F44336';ctx.font='11px Segoe UI';ctx.textAlign='left';
+ctx.fillText('Failure (p='+(pf*100).toFixed(0)+'%)',cx+20,cy1+30);
+// Failure payoff
+ctx.fillStyle='#333';ctx.font='bold 12px Segoe UI';
+ctx.fillText('£'+recov+'m - £'+inv+'m = '+payoffFail.toFixed(1)+'m',ex+5,ey2+5);
+// No-Go branch
+ctx.strokeStyle='#999';ctx.lineWidth=2;ctx.setLineDash([6,4]);
+ctx.beginPath();ctx.moveTo(dx+15,dy);ctx.lineTo(cx,cy2);ctx.stroke();
+ctx.setLineDash([]);
+ctx.fillStyle='#999';ctx.font='bold 11px Segoe UI';ctx.textAlign='left';
+ctx.fillText('NO-GO (Do not invest)',dx+25,dy+35);
+ctx.fillStyle='#333';ctx.font='bold 12px Segoe UI';
+ctx.fillText('£0',cx+20,cy2+5);
+// EMV labels
+ctx.fillStyle=emvGo>0?'#2E7D32':'#C62828';ctx.font='bold 13px Segoe UI';ctx.textAlign='center';
+ctx.fillText('EMV(GO) = £'+emvGo.toFixed(2)+'m',cx,cy1+45);
+ctx.fillStyle='#999';ctx.font='bold 13px Segoe UI';
+ctx.fillText('EMV(NO-GO) = £0',cx,cy2+30);
+// Result
+const res=document.getElementById('result');
+if(emvGo>0){
+res.className='result go';
+res.innerHTML='<strong>✅ DECISION: GO</strong><br>EMV(GO) = £'+emvGo.toFixed(2)+'m > EMV(NO-GO) = £0<br>Calculation: ('+((ps*100).toFixed(0))+'% × £'+payoffSuccess.toFixed(1)+'m) + ('+((pf*100).toFixed(0))+'% × £'+payoffFail.toFixed(1)+'m) = <strong>£'+emvGo.toFixed(2)+'m</strong><br>The expected value is positive — the investment is justified on a risk-neutral basis.';
+}else{
+res.className='result nogo';
+res.innerHTML='<strong>❌ DECISION: NO-GO</strong><br>EMV(GO) = £'+emvGo.toFixed(2)+'m < EMV(NO-GO) = £0<br>Calculation: ('+((ps*100).toFixed(0))+'% × £'+payoffSuccess.toFixed(1)+'m) + ('+((pf*100).toFixed(0))+'% × £'+payoffFail.toFixed(1)+'m) = <strong>£'+emvGo.toFixed(2)+'m</strong><br>The expected value is negative — the investment is not justified.';
+}
+}
+calc();
+</script>
+</body>
+</html>

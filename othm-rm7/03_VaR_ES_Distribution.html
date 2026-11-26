@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VaR and Expected Shortfall Distribution</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Calibri,Arial,sans-serif;background:#f8f9fa;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px}
+.container{max-width:850px;width:100%;background:#fff;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.1);padding:30px}
+h1{text-align:center;color:#1F3864;font-size:1.3em;margin-bottom:5px}
+.subtitle{text-align:center;color:#666;font-size:.8em;margin-bottom:20px}
+canvas{width:100%;max-height:350px}
+.controls{display:flex;gap:15px;justify-content:center;margin-top:15px;flex-wrap:wrap}
+.control{display:flex;align-items:center;gap:8px;font-size:.8em}
+.control label{font-weight:600;color:#333}
+.control input[type=range]{width:120px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:15px}
+.stat{padding:12px;border-radius:8px;text-align:center}
+.stat.var-stat{background:#FFE0E0;border-left:4px solid #F44336}
+.stat.es-stat{background:#FFCDD2;border-left:4px solid #B71C1C}
+.stat.port-stat{background:#E3F2FD;border-left:4px solid #2196F3}
+.stat .label{font-size:.7em;color:#666;text-transform:uppercase;letter-spacing:1px}
+.stat .value{font-size:1.3em;font-weight:700;color:#333;margin-top:3px}
+.note{margin-top:15px;padding:12px;background:#E8F5E9;border-radius:8px;font-size:.75em;color:#2E7D32;line-height:1.5}
+.source{text-align:center;color:#999;font-size:.7em;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Value at Risk (VaR) vs Expected Shortfall (ES)</h1>
+<p class="subtitle">Interactive — adjust confidence level and portfolio value</p>
+<canvas id="chart" height="300"></canvas>
+<div class="controls">
+<div class="control">
+<label>Confidence:</label>
+<input type="range" id="conf" min="90" max="99" value="99" step="1">
+<span id="confVal">99%</span>
+</div>
+<div class="control">
+<label>Portfolio (£m):</label>
+<input type="range" id="port" min="1" max="100" value="10" step="1">
+<span id="portVal">£10m</span>
+</div>
+</div>
+<div class="stats">
+<div class="stat port-stat"><div class="label">Portfolio Value</div><div class="value" id="sPort">£10,000,000</div></div>
+<div class="stat var-stat"><div class="label">VaR (99%)</div><div class="value" id="sVar">£290,000</div></div>
+<div class="stat es-stat"><div class="label">Expected Shortfall</div><div class="value" id="sEs">£350,000</div></div>
+</div>
+<div class="note">
+<strong>Key insight:</strong> VaR tells you the threshold — "losses won't exceed this amount X% of the time." ES tells you the average severity when they DO exceed it. ES is a <em>coherent risk measure</em> (Artzner et al., 1999) and has replaced VaR as the primary market risk measure under Basel III FRTB.<br>
+<strong>Reference:</strong> Artzner, P. et al. (1999) 'Coherent Measures of Risk', <em>Mathematical Finance</em>, 9(3). DOI: <a href="https://doi.org/10.1111/1467-9965.00068" target="_blank">10.1111/1467-9965.00068</a>
+</div>
+<p class="source">Source: Educational illustration. FRTB details: <a href="https://www.bis.org/bcbs/publ/d457.htm" target="_blank">Basel Committee FRTB</a></p>
+</div>
+<script>
+const canvas=document.getElementById('chart');
+const ctx=canvas.getContext('2d');
+function gauss(x){return Math.exp(-0.5*x*x)/Math.sqrt(2*Math.PI)}
+function draw(){
+const W=canvas.width=canvas.offsetWidth;
+const H=canvas.height=300;
+const conf=parseInt(document.getElementById('conf').value);
+const port=parseInt(document.getElementById('port').value)*1e6;
+document.getElementById('confVal').textContent=conf+'%';
+document.getElementById('portVal').textContent='£'+port/1e6+'m';
+const zVar={90:1.28,91:1.34,92:1.41,93:1.48,94:1.55,95:1.645,96:1.75,97:1.88,98:2.05,99:2.33}[conf];
+const sigma=0.015;
+const varPct=zVar*sigma;
+const esPct=sigma*gauss(zVar)/(1-conf/100);
+const varAmt=Math.round(port*varPct);
+const esAmt=Math.round(port*esPct);
+document.getElementById('sPort').textContent='£'+port.toLocaleString();
+document.getElementById('sVar').textContent='£'+varAmt.toLocaleString();
+document.getElementById('sEs').textContent='£'+esAmt.toLocaleString();
+ctx.clearRect(0,0,W,H);
+const mx=60,my=30,gw=W-2*mx,gh=H-2*my;
+// Draw distribution
+ctx.beginPath();
+const pts=[];
+for(let i=0;i<=200;i++){
+const x=-4+8*i/200;
+const y=gauss(x);
+pts.push({x,y});
+}
+const maxY=gauss(0);
+// Fill body
+ctx.fillStyle='rgba(33,150,243,0.15)';
+ctx.beginPath();
+ctx.moveTo(mx,my+gh);
+pts.forEach(p=>{
+const px=mx+(p.x+4)/8*gw;
+const py=my+gh-p.y/maxY*gh*0.9;
+ctx.lineTo(px,py);
+});
+ctx.lineTo(mx+gw,my+gh);
+ctx.fill();
+// Fill tail (left of VaR)
+ctx.fillStyle='rgba(244,67,54,0.35)';
+ctx.beginPath();
+ctx.moveTo(mx,my+gh);
+pts.forEach(p=>{
+if(p.x<=-zVar){
+const px=mx+(p.x+4)/8*gw;
+const py=my+gh-p.y/maxY*gh*0.9;
+ctx.lineTo(px,py);
+}
+});
+const varPx=mx+(-zVar+4)/8*gw;
+ctx.lineTo(varPx,my+gh);
+ctx.fill();
+// Draw curve
+ctx.strokeStyle='#2196F3';ctx.lineWidth=2.5;
+ctx.beginPath();
+pts.forEach((p,i)=>{
+const px=mx+(p.x+4)/8*gw;
+const py=my+gh-p.y/maxY*gh*0.9;
+i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+});
+ctx.stroke();
+// VaR line
+ctx.strokeStyle='#F44336';ctx.lineWidth=2;ctx.setLineDash([6,4]);
+ctx.beginPath();ctx.moveTo(varPx,my);ctx.lineTo(varPx,my+gh);ctx.stroke();
+ctx.setLineDash([]);
+// Labels
+ctx.fillStyle='#F44336';ctx.font='bold 12px Segoe UI';ctx.textAlign='center';
+ctx.fillText('VaR ('+conf+'%)',varPx,my-5);
+// ES arrow
+const esPx=mx+(-zVar-0.8+4)/8*gw;
+ctx.fillStyle='#B71C1C';ctx.font='bold 11px Segoe UI';
+ctx.fillText('ES = avg',esPx,my+gh*0.35);
+ctx.fillText('tail loss',esPx,my+gh*0.35+14);
+// Axes
+ctx.strokeStyle='#333';ctx.lineWidth=1;
+ctx.beginPath();ctx.moveTo(mx,my+gh);ctx.lineTo(mx+gw,my+gh);ctx.stroke();
+ctx.fillStyle='#666';ctx.font='11px Segoe UI';ctx.textAlign='center';
+ctx.fillText('← Losses',mx+gw*0.15,my+gh+18);
+ctx.fillText('Gains →',mx+gw*0.85,my+gh+18);
+ctx.fillText('Portfolio Returns',mx+gw/2,my+gh+18);
+// Tail label
+ctx.fillStyle='rgba(244,67,54,0.8)';ctx.font='bold 10px Segoe UI';
+ctx.fillText((100-conf)+'% tail',mx+gw*0.08,my+gh-20);
+}
+document.getElementById('conf').oninput=draw;
+document.getElementById('port').oninput=draw;
+window.onresize=draw;
+draw();
+</script>
+</body>
+</html>

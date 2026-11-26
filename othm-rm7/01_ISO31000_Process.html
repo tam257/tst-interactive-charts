@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ISO 31000:2018 Risk Management Process</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Calibri,Arial,sans-serif;background:#f8f9fa;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px}
+.container{max-width:900px;width:100%;background:#fff;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.1);padding:30px;position:relative}
+h1{text-align:center;color:#1F3864;font-size:1.4em;margin-bottom:5px}
+.subtitle{text-align:center;color:#666;font-size:.85em;margin-bottom:25px}
+.diagram{display:grid;grid-template-columns:60px 1fr 60px;grid-template-rows:auto;gap:10px;position:relative}
+.sidebar{writing-mode:vertical-rl;text-orientation:mixed;background:#1F3864;color:#fff;padding:15px 8px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85em;letter-spacing:1px;min-height:280px}
+.sidebar.left{transform:rotate(180deg)}
+.flow{display:flex;flex-direction:column;gap:10px}
+.flow-row{display:flex;gap:10px;align-items:stretch}
+.box{padding:16px 12px;border-radius:8px;text-align:center;font-weight:600;font-size:.85em;color:#fff;flex:1;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .3s;position:relative;min-height:60px}
+.box:hover{transform:translateY(-3px);box-shadow:0 6px 15px rgba(0,0,0,.2)}
+.box.scope{background:#2F5496}
+.box.identify{background:#008080}
+.box.analyse{background:#008080}
+.box.evaluate{background:#008080}
+.box.treat{background:#2E7D32}
+.arrow{display:flex;align-items:center;justify-content:center;font-size:1.5em;color:#999;flex:0 0 30px}
+.bracket{text-align:center;padding:8px;background:#E8F0FE;border-radius:6px;color:#2F5496;font-weight:600;font-size:.8em;margin-top:5px}
+.feedback{text-align:center;padding:10px;color:#666;font-size:.8em;margin-top:10px;border:2px dashed #ccc;border-radius:8px}
+.feedback span{color:#1F3864;font-weight:600}
+.tooltip{display:none;position:absolute;top:100%;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 14px;border-radius:6px;font-size:.75em;font-weight:400;width:220px;z-index:10;margin-top:8px;line-height:1.4}
+.box:hover .tooltip{display:block}
+.source{text-align:center;color:#999;font-size:.7em;margin-top:15px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>ISO 31000:2018 — Risk Management Process</h1>
+<p class="subtitle">Interactive diagram — hover over each element for details</p>
+<div class="diagram">
+<div class="sidebar left">COMMUNICATION &amp; CONSULTATION</div>
+<div class="flow">
+<div class="flow-row">
+<div class="box scope">Scope, Context &amp; Criteria
+<div class="tooltip">Define the external/internal context, stakeholder requirements, and risk criteria against which risks will be evaluated.</div>
+</div>
+</div>
+<div class="flow-row">
+<div class="box identify">Risk Identification
+<div class="tooltip">Find, recognise and describe risks. Sources include brainstorming, checklists, PESTLE, SWOT, historical data, expert judgement.</div>
+</div>
+<div class="arrow">→</div>
+<div class="box analyse">Risk Analysis
+<div class="tooltip">Understand the nature, sources, and causes of identified risks. Estimate likelihood and impact using qualitative, semi-quantitative, or quantitative methods.</div>
+</div>
+<div class="arrow">→</div>
+<div class="box evaluate">Risk Evaluation
+<div class="tooltip">Compare risk analysis results against risk criteria. Determine which risks need treatment and their priority.</div>
+</div>
+</div>
+<div class="bracket">▲ RISK ASSESSMENT ▲</div>
+<div class="flow-row">
+<div class="box treat">Risk Treatment
+<div class="tooltip">Select and implement options: Avoid, Reduce likelihood, Reduce impact, Share/Transfer, Retain. Assess residual risk.</div>
+</div>
+</div>
+<div class="feedback">↩ <span>Recording &amp; Reporting</span> — continuous feedback loop back to Scope, Context &amp; Criteria</div>
+</div>
+<div class="sidebar">MONITORING &amp; REVIEW</div>
+</div>
+<p class="source">Source: Adapted from ISO 31000:2018, Figure 4. © ISO — this is an educational adaptation, not a reproduction of the standard.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Risk Matrix 5×5 — Interactive</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Calibri,Arial,sans-serif;background:#f8f9fa;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px}
+.container{max-width:700px;width:100%;background:#fff;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.1);padding:30px}
+h1{text-align:center;color:#1F3864;font-size:1.3em;margin-bottom:5px}
+.subtitle{text-align:center;color:#666;font-size:.8em;margin-bottom:20px}
+.matrix-wrap{display:flex;gap:5px}
+.y-labels{display:flex;flex-direction:column-reverse;justify-content:space-around;padding-right:5px;width:110px}
+.y-label{font-size:.75em;color:#333;font-weight:600;text-align:right;height:60px;display:flex;align-items:center;justify-content:flex-end;padding-right:5px}
+.y-title{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:700;color:#1F3864;font-size:.85em;display:flex;align-items:center;padding:0 8px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;flex:1}
+.cell{height:60px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1em;color:#fff;cursor:pointer;transition:all .2s}
+.cell:hover{transform:scale(1.08);box-shadow:0 4px 12px rgba(0,0,0,.3);z-index:2}
+.g{background:#4CAF50}.y{background:#FFC107;color:#333}.a{background:#FF9800}.r{background:#F44336}
+.x-labels{display:flex;justify-content:space-around;margin-top:5px;margin-left:115px}
+.x-label{font-size:.72em;color:#333;font-weight:600;text-align:center;flex:1}
+.x-title{text-align:center;font-weight:700;color:#1F3864;font-size:.85em;margin-top:8px}
+.legend{display:flex;gap:15px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:.75em}
+.legend-color{width:16px;height:16px;border-radius:3px}
+.info{margin-top:15px;padding:12px;background:#FFF3E0;border-radius:8px;font-size:.75em;color:#666;line-height:1.5}
+.info strong{color:#E65100}
+.detail{text-align:center;margin-top:12px;min-height:40px;font-size:.85em;color:#333;padding:10px;background:#f0f4ff;border-radius:8px}
+.source{text-align:center;color:#999;font-size:.7em;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Risk Matrix 5×5 — Likelihood × Impact</h1>
+<p class="subtitle">Click any cell to see risk rating details</p>
+<div class="matrix-wrap">
+<div class="y-title">LIKELIHOOD →</div>
+<div class="y-labels">
+<div class="y-label">1 — Rare</div>
+<div class="y-label">2 — Unlikely</div>
+<div class="y-label">3 — Possible</div>
+<div class="y-label">4 — Likely</div>
+<div class="y-label">5 — Almost Certain</div>
+</div>
+<div class="grid" id="grid"></div>
+</div>
+<div class="x-labels">
+<div class="x-label">1<br>Insignificant</div>
+<div class="x-label">2<br>Minor</div>
+<div class="x-label">3<br>Moderate</div>
+<div class="x-label">4<br>Major</div>
+<div class="x-label">5<br>Catastrophic</div>
+</div>
+<div class="x-title">← IMPACT</div>
+<div class="detail" id="detail">Click a cell to see its risk rating and recommended response.</div>
+<div class="legend">
+<div class="legend-item"><div class="legend-color g"></div>Low (1-4)</div>
+<div class="legend-item"><div class="legend-color y"></div>Medium (5-9)</div>
+<div class="legend-item"><div class="legend-color a"></div>High (10-16)</div>
+<div class="legend-item"><div class="legend-color r"></div>Critical (20-25)</div>
+</div>
+<div class="info"><strong>⚠ Limitation:</strong> Risk matrices can miscategorise risks due to coarse categorisation, subjective assessments, and artificial colour boundaries. See Cox (2008) 'What's Wrong with Risk Matrices?', <em>Risk Analysis</em>, 28(2). DOI: <a href="https://doi.org/10.1111/j.1539-6924.2008.01030.x" target="_blank">10.1111/j.1539-6924.2008.01030.x</a></div>
+<p class="source">Source: Common risk assessment tool based on ISO/IEC 31010:2019 risk assessment techniques.</p>
+</div>
+<script>
+const responses={
+'Low':'ACCEPT — Monitor periodically. No immediate action required. Document in risk register.',
+'Medium':'MITIGATE — Implement proportionate controls. Assign risk owner. Review quarterly.',
+'High':'ESCALATE — Senior management attention required. Develop treatment plan with timeline. Review monthly.',
+'Critical':'URGENT — Immediate board/executive attention. Implement emergency controls. Consider stopping activity until risk is reduced.'
+};
+const grid=document.getElementById('grid');
+const detail=document.getElementById('detail');
+for(let l=5;l>=1;l--){
+for(let i=1;i<=5;i++){
+const score=l*i;
+let cls,rating;
+if(score<=4){cls='g';rating='Low'}
+else if(score<=9){cls='y';rating='Medium'}
+else if(score<=16){cls='a';rating='High'}
+else{cls='r';rating='Critical'}
+const cell=document.createElement('div');
+cell.className='cell '+cls;
+cell.textContent=score;
+cell.onclick=()=>{
+detail.innerHTML=`<strong>Score: ${score}</strong> (Likelihood ${l} × Impact ${i}) = <strong>${rating} Risk</strong><br>${responses[rating]}`;
+};
+grid.appendChild(cell);
+}}
+</script>
+</body>
+</html>

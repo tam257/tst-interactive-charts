@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Basel III Capital Requirements Waterfall</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Calibri,Arial,sans-serif;background:#f8f9fa;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px}
+.container{max-width:800px;width:100%;background:#fff;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.1);padding:25px}
+h1{text-align:center;color:#1F3864;font-size:1.2em;margin-bottom:5px}
+.subtitle{text-align:center;color:#666;font-size:.8em;margin-bottom:15px}
+canvas{width:100%}
+.controls{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.ctrl{display:flex;align-items:center;gap:5px;font-size:.78em}
+.ctrl label{font-weight:600;color:#333}
+.ctrl input{width:60px;text-align:center;padding:4px;border:1px solid #ddd;border-radius:4px}
+.btn{background:#1F3864;color:#fff;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;font-size:.8em;font-weight:600}
+.total{text-align:center;margin-top:12px;font-size:1.1em;font-weight:700;color:#1F3864}
+.note{margin-top:10px;padding:10px;background:#E8F5E9;border-radius:8px;font-size:.72em;color:#2E7D32;line-height:1.5}
+.source{text-align:center;color:#999;font-size:.68em;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Basel III Capital Requirements — Interactive Waterfall</h1>
+<p class="subtitle">Adjust RWA and buffer rates to see capital stack</p>
+<canvas id="chart" height="350"></canvas>
+<div class="controls">
+<div class="ctrl"><label>RWA (£bn):</label><input type="number" id="rwa" value="200" min="10" max="2000" step="10"></div>
+<div class="ctrl"><label>CCyB (%):</label><input type="number" id="ccyb" value="1" min="0" max="2.5" step="0.5"></div>
+<div class="ctrl"><label>G-SIB (%):</label><input type="number" id="gsib" value="1.5" min="0" max="3.5" step="0.5"></div>
+<button class="btn" onclick="draw()">Update</button>
+</div>
+<div class="total" id="total"></div>
+<div class="note"><strong>Basel III minimum + buffers = total requirement.</strong> UK banks typically hold CET1 ratios of 13–16%, well above the minimum. The PRA sets individual Pillar 2A add-ons based on firm-specific risk assessment. PRA Buffer (Pillar 2B) is set via the PRA Buffer methodology and is not publicly disclosed for individual firms.</div>
+<p class="source">Source: Basel Committee on Banking Supervision; PRA Rulebook. See: <a href="https://www.bankofengland.co.uk/prudential-regulation" target="_blank">BoE PRA</a></p>
+</div>
+<script>
+const canvas=document.getElementById('chart');
+const ctx=canvas.getContext('2d');
+function draw(){
+const W=canvas.width=canvas.offsetWidth;const H=canvas.height=350;
+const rwa=+document.getElementById('rwa').value;
+const ccyb=+document.getElementById('ccyb').value;
+const gsib=+document.getElementById('gsib').value;
+const layers=[
+{name:'CET1 Minimum',pct:4.5,color:'#1F3864'},
+{name:'AT1 Minimum',pct:1.5,color:'#2F5496'},
+{name:'Tier 2 Minimum',pct:2.0,color:'#4472C4'},
+{name:'Capital Conservation Buffer',pct:2.5,color:'#4CAF50'},
+{name:'Countercyclical Buffer',pct:ccyb,color:'#FF9800'},
+{name:'G-SIB Surcharge',pct:gsib,color:'#F44336'},
+{name:'Pillar 2A (illustrative)',pct:2.0,color:'#9C27B0'},
+];
+const totalPct=layers.reduce((s,l)=>s+l.pct,0);
+const totalAmt=rwa*totalPct/100;
+ctx.clearRect(0,0,W,H);
+const ml=160,mr=80,mt=20,mb=30;
+const barW=W-ml-mr;
+const barH=28;
+const gap=6;
+let y=mt;
+layers.forEach(l=>{
+if(l.pct===0)return;
+const w=l.pct/totalPct*barW;
+const amt=(rwa*l.pct/100);
+// Bar
+ctx.fillStyle=l.color;
+ctx.fillRect(ml,y,barW*l.pct/20,barH);
+// Label left
+ctx.fillStyle='#333';ctx.font='11px Segoe UI';ctx.textAlign='right';
+ctx.fillText(l.name,ml-8,y+barH/2+4);
+// Value right
+ctx.fillStyle='#333';ctx.font='bold 11px Segoe UI';ctx.textAlign='left';
+const barEnd=ml+barW*l.pct/20;
+ctx.fillText(l.pct.toFixed(1)+'% = £'+amt.toFixed(1)+'bn',barEnd+8,y+barH/2+4);
+y+=barH+gap;
+});
+// Total line
+y+=10;
+ctx.strokeStyle='#1F3864';ctx.lineWidth=2;
+ctx.beginPath();ctx.moveTo(ml,y);ctx.lineTo(ml+barW,y);ctx.stroke();
+ctx.fillStyle='#1F3864';ctx.font='bold 13px Segoe UI';ctx.textAlign='center';
+ctx.fillText('Total: '+totalPct.toFixed(1)+'% of RWA = £'+totalAmt.toFixed(1)+'bn',ml+barW/2,y+20);
+document.getElementById('total').textContent='Total capital requirement: '+totalPct.toFixed(1)+'% of £'+rwa+'bn RWA = £'+totalAmt.toFixed(1)+'bn';
+}
+draw();
+</script>
+</body>
+</html>

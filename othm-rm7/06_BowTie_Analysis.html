@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bow-Tie Risk Analysis</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Calibri,Arial,sans-serif;background:#f8f9fa;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px}
+.container{max-width:950px;width:100%;background:#fff;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.1);padding:25px}
+h1{text-align:center;color:#1F3864;font-size:1.2em;margin-bottom:5px}
+.subtitle{text-align:center;color:#666;font-size:.8em;margin-bottom:15px}
+.bowtie{display:grid;grid-template-columns:1fr 60px 80px 60px 1fr;gap:5px;align-items:center}
+.threats,.consequences{display:flex;flex-direction:column;gap:8px}
+.box{padding:10px 8px;border-radius:6px;font-size:.72em;text-align:center;cursor:pointer;transition:all .3s;font-weight:600}
+.box:hover{transform:scale(1.05);box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.threat{background:#2F5496;color:#fff}
+.consequence{background:#E65100;color:#fff}
+.barrier{display:flex;flex-direction:column;gap:6px}
+.bar{background:#4CAF50;color:#fff;padding:8px 4px;border-radius:4px;font-size:.65em;text-align:center;writing-mode:vertical-rl;transform:rotate(180deg);cursor:pointer;transition:all .3s;min-height:60px;display:flex;align-items:center;justify-content:center}
+.bar:hover{background:#388E3C;transform:rotate(180deg) scale(1.05)}
+.bar.mitigate{background:#FF9800}
+.bar.mitigate:hover{background:#F57C00}
+.event{background:#C62828;color:#fff;padding:15px 8px;border-radius:50%;width:90px;height:90px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:.75em;margin:0 auto;box-shadow:0 0 20px rgba(198,40,40,.4)}
+.arrows{display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;color:#999;font-size:1.2em}
+.section-label{text-align:center;font-size:.7em;color:#666;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-top:5px}
+.detail{margin-top:12px;padding:12px;background:#f0f4ff;border-radius:8px;min-height:40px;font-size:.78em;color:#333;line-height:1.5}
+.source{text-align:center;color:#999;font-size:.68em;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Bow-Tie Risk Analysis — Interactive Template</h1>
+<p class="subtitle">Click any element for details. Example: Chemical Process — Loss of Containment</p>
+<div class="bowtie">
+<div class="threats">
+<div class="box threat" onclick="show('t1')">Equipment Failure</div>
+<div class="box threat" onclick="show('t2')">Human Error</div>
+<div class="box threat" onclick="show('t3')">External Impact</div>
+<div class="box threat" onclick="show('t4')">Corrosion</div>
+<div class="section-label">← THREATS (Causes)</div>
+</div>
+<div class="barrier">
+<div class="bar" onclick="show('pc1')">Maintenance Programme</div>
+<div class="bar" onclick="show('pc2')">Training & Competence</div>
+<div class="bar" onclick="show('pc3')">Design Standards</div>
+<div class="bar" onclick="show('pc4')">Inspection Regime</div>
+<div class="section-label">PREVENTIVE CONTROLS</div>
+</div>
+<div>
+<div class="event" onclick="show('event')">LOSS OF CONTAIN-MENT</div>
+<div class="section-label" style="margin-top:8px">RISK EVENT</div>
+</div>
+<div class="barrier">
+<div class="bar mitigate" onclick="show('mc1')">Emergency Shutdown</div>
+<div class="bar mitigate" onclick="show('mc2')">Bunding & Containment</div>
+<div class="bar mitigate" onclick="show('mc3')">Emergency Response</div>
+<div class="bar mitigate" onclick="show('mc4')">Medical Response</div>
+<div class="section-label">MITIGATIVE CONTROLS</div>
+</div>
+<div class="consequences">
+<div class="box consequence" onclick="show('c1')">Fire / Explosion</div>
+<div class="box consequence" onclick="show('c2')">Environmental Contamination</div>
+<div class="box consequence" onclick="show('c3')">Injury / Fatality</div>
+<div class="box consequence" onclick="show('c4')">Business Interruption</div>
+<div class="section-label">CONSEQUENCES →</div>
+</div>
+</div>
+<div class="detail" id="detail">Click any element in the bow-tie to see its description, role in risk management, and applicable standards.</div>
+<p class="source">Source: Bow-tie methodology per ISO/IEC 31010:2019. COMAH guidance: <a href="https://www.hse.gov.uk/comah/" target="_blank">HSE COMAH</a></p>
+</div>
+<script>
+const info={
+t1:'<strong>Threat: Equipment Failure</strong> — Mechanical or structural failure of process equipment (vessels, pipes, valves, seals) due to fatigue, wear, manufacturing defects, or design inadequacy. Addressed by: preventive maintenance, inspection, design codes (PD 5500, ASME VIII).',
+t2:'<strong>Threat: Human Error</strong> — Incorrect operation, failure to follow procedures, or errors in judgement by operators. Reason (1997) distinguishes slips/lapses (execution errors) from mistakes (planning errors). Addressed by: training, competence assessment, procedures, human factors engineering.',
+t3:'<strong>Threat: External Impact</strong> — Vehicle collision, falling objects, adjacent plant incidents, natural hazards (flooding, lightning, seismic). Addressed by: site layout, physical barriers, natural hazard assessment.',
+t4:'<strong>Threat: Corrosion</strong> — Internal or external degradation of materials due to chemical attack, erosion, or environmental exposure. Addressed by: material selection, corrosion monitoring, cathodic protection, inspection (ultrasonic thickness testing).',
+pc1:'<strong>Preventive Control: Maintenance Programme</strong> — Planned preventive maintenance based on manufacturer recommendations, risk-based inspection (RBI), and reliability-centred maintenance (RCM). Reduces likelihood of equipment failure.',
+pc2:'<strong>Preventive Control: Training & Competence</strong> — Formal training programmes, competence assessment, refresher training, supervision arrangements. Reduces likelihood of human error. Must be aligned with COMAH competence requirements.',
+pc3:'<strong>Preventive Control: Design Standards</strong> — Compliance with applicable design codes and standards (e.g., IEC 61511 for safety instrumented systems, BS EN 1473 for LNG installations). Built-in safety through engineering design.',
+pc4:'<strong>Preventive Control: Inspection Regime</strong> — Regular inspection of process equipment using NDT (non-destructive testing), visual inspection, and condition monitoring. Written Scheme of Examination under PSSR 2000.',
+event:'<strong>RISK EVENT: Loss of Containment</strong> — The uncontrolled release of a hazardous substance (flammable, toxic, or environmentally harmful) from its containment. This is the central event that the bow-tie analyses. Under COMAH 2015, operators of upper-tier establishments must demonstrate that major accident hazards have been identified and that adequate measures are in place.',
+mc1:'<strong>Mitigative Control: Emergency Shutdown (ESD)</strong> — Safety instrumented system that automatically isolates the affected section of the plant, stopping the flow of hazardous material. Designed to SIL (Safety Integrity Level) per IEC 61511.',
+mc2:'<strong>Mitigative Control: Bunding & Containment</strong> — Secondary containment (bunds, drip trays, impermeable surfaces) designed to capture released material and prevent it from spreading to the environment or other parts of the site.',
+mc3:'<strong>Mitigative Control: Emergency Response Plan</strong> — Documented procedures for responding to a loss of containment, including alarm systems, evacuation procedures, firefighting, and coordination with emergency services. Tested through regular exercises. Required under COMAH 2015.',
+mc4:'<strong>Mitigative Control: Medical Response</strong> — On-site first aid and medical facilities, trained first aiders, and arrangements for rapid transfer to hospital. Addresses the consequence of injury/fatality.',
+c1:'<strong>Consequence: Fire / Explosion</strong> — Released flammable material may ignite, causing pool fire, jet fire, flash fire, or vapour cloud explosion (VCE). Consequence modelling uses tools such as PHAST (DNV) or FLACS. Severity depends on quantity released, material properties, and ignition probability.',
+c2:'<strong>Consequence: Environmental Contamination</strong> — Released material may contaminate soil, groundwater, rivers, or air. Environmental liability under Environmental Damage Regulations 2015. Remediation costs can be substantial. See: Environment Agency guidance.',
+c3:'<strong>Consequence: Injury / Fatality</strong> — Workers, contractors, or members of the public may be injured or killed by the release, fire, explosion, or toxic exposure. Reportable under RIDDOR 2013. Potential corporate manslaughter liability under CMCHA 2007.',
+c4:'<strong>Consequence: Business Interruption</strong> — The incident may require plant shutdown for investigation, repair, and regulatory clearance. Loss of production, revenue, and customer confidence. Insurance claim under property damage and business interruption policies.'
+};
+function show(key){document.getElementById('detail').innerHTML=info[key]}
+</script>
+</body>
+</html>

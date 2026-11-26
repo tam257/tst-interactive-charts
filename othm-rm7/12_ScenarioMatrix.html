@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scenario Planning Matrix — 2×2</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Calibri,Arial,sans-serif;background:#f8f9fa;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px}
+.container{max-width:800px;width:100%;background:#fff;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.1);padding:25px}
+h1{text-align:center;color:#1F3864;font-size:1.2em;margin-bottom:5px}
+.subtitle{text-align:center;color:#666;font-size:.8em;margin-bottom:15px}
+.matrix{display:grid;grid-template-columns:40px 1fr 1fr;grid-template-rows:40px 1fr 1fr;gap:6px;max-width:600px;margin:0 auto}
+.axis-label{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.75em;color:#1F3864}
+.y-axis{writing-mode:vertical-rl;transform:rotate(180deg);grid-row:2/4}
+.x-axis{grid-column:2/4}
+.corner{grid-column:1;grid-row:1}
+.quad{padding:18px;border-radius:10px;cursor:pointer;transition:all .3s;min-height:150px}
+.quad:hover{transform:scale(1.03);box-shadow:0 6px 18px rgba(0,0,0,.15)}
+.quad h3{font-size:.9em;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.quad .desc{font-size:.72em;line-height:1.4;opacity:.9}
+.q1{background:linear-gradient(135deg,#E8F5E9,#C8E6C9);border:2px solid #4CAF50}
+.q1 h3{color:#2E7D32}
+.q2{background:linear-gradient(135deg,#FFF3E0,#FFE0B2);border:2px solid #FF9800}
+.q2 h3{color:#E65100}
+.q3{background:linear-gradient(135deg,#E3F2FD,#BBDEFB);border:2px solid #2196F3}
+.q3 h3{color:#1565C0}
+.q4{background:linear-gradient(135deg,#FFEBEE,#FFCDD2);border:2px solid #F44336}
+.q4 h3{color:#C62828}
+.axes-labels{display:flex;justify-content:space-between;max-width:600px;margin:8px auto 0;font-size:.72em;color:#666;font-weight:600;padding:0 45px}
+.detail{margin-top:12px;padding:12px;background:#f0f4ff;border-radius:8px;min-height:50px;font-size:.78em;color:#333;line-height:1.6}
+.method{margin-top:10px;padding:10px;background:#E8EDF5;border-radius:8px;font-size:.72em;color:#2F5496;line-height:1.5}
+.source{text-align:center;color:#999;font-size:.68em;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Scenario Planning Matrix — 2×2 Framework</h1>
+<p class="subtitle">Climate-economy scenarios (NGFS-inspired) — Click each quadrant</p>
+<div class="matrix">
+<div class="corner"></div>
+<div class="axis-label x-axis">← TRANSITION SPEED (Regulation, Technology, Policy) →</div>
+<div class="axis-label y-axis">← PHYSICAL IMPACT SEVERITY →</div>
+<div class="quad q1" onclick="show('q1')">
+<h3>🌿 Orderly Transition</h3>
+<div class="desc">Low physical + Fast transition<br><br>Early, ambitious policy action. Net Zero 2050. Smooth transition. Manageable physical risks.</div>
+</div>
+<div class="quad q2" onclick="show('q2')">
+<h3>🌪️ Disorderly Transition</h3>
+<div class="desc">Low physical + Delayed transition<br><br>Late, sudden policy action. Stranded assets. Market shocks. Carbon price spikes.</div>
+</div>
+<div class="quad q3" onclick="show('q3')">
+<h3>🏗️ Too Little, Too Late</h3>
+<div class="desc">High physical + Fast transition<br><br>Ambitious policy but insufficient. Both transition costs AND physical damage. Worst combined outcome.</div>
+</div>
+<div class="quad q4" onclick="show('q4')">
+<h3>🔥 Hot House World</h3>
+<div class="desc">High physical + No/slow transition<br><br>No new policy. 3°C+ warming. Extreme physical risks. Ecosystem collapse. Mass migration.</div>
+</div>
+</div>
+<div class="axes-labels">
+<span>Gradual transition</span>
+<span>Sudden / delayed transition</span>
+</div>
+<div class="detail" id="detail">Click a quadrant to explore the scenario's implications for risk management, strategy, and financial planning.</div>
+<div class="method"><strong>Methodology:</strong> The 2×2 scenario matrix is a core technique from the GBN/Shell school of scenario planning (Schwartz, 1991; van der Heijden, 2005). Identify the two most critical uncertainties → create four distinct, plausible futures → develop strategies that are robust across all four. NGFS (Network for Greening the Financial System) uses 6 scenarios for climate stress testing. TCFD / IFRS S2 require scenario analysis in climate-related disclosures.</div>
+<p class="source">Sources: NGFS Climate Scenarios (2024); Schwartz, P. (1991) <em>The Art of the Long View</em>; Shell Scenarios. See: <a href="https://www.ngfs.net/ngfs-scenarios-portal/" target="_blank">NGFS Portal</a></p>
+</div>
+<script>
+const info={
+q1:'<strong>🌿 Scenario A: Orderly Transition</strong><br><strong>Assumptions:</strong> Early, ambitious climate policy (aligned with Paris Agreement 1.5°C). Gradual carbon price increase to $100–250/tCO2 by 2030. Technology breakthroughs in renewables, storage, hydrogen. Coordinated global action.<br><strong>Physical risks:</strong> Limited — warming stays below 2°C. Manageable sea-level rise, modest increase in extreme weather.<br><strong>Transition risks:</strong> Moderate — predictable policy trajectory allows orderly capital reallocation. Some stranded assets in fossil fuels but advance notice enables managed decline.<br><strong>Risk management implications:</strong> Best-case for long-term planning. Invest in green technology. Align strategy with Net Zero pathways. TCFD/IFRS S2 disclosures straightforward. Main risk: complacency if transition stalls.',
+q2:'<strong>🌪️ Scenario B: Disorderly Transition</strong><br><strong>Assumptions:</strong> Policy action delayed until 2030+, then sudden and aggressive. Carbon price jumps from $20 to $200+/tCO2 within 3–5 years. Regulatory shock. Technology race with winners and losers.<br><strong>Physical risks:</strong> Moderate — warming reaches ~2°C before stabilising. Some irreversible tipping points narrowly avoided.<br><strong>Transition risks:</strong> SEVERE — sudden policy shifts create stranded assets (oil & gas reserves, coal plants, carbon-intensive infrastructure). Financial market disruption. LDI-crisis-type systemic shocks possible. Supply chain disruption as carbon border adjustments hit.<br><strong>Risk management implications:</strong> Stress-test portfolios for sudden carbon price shocks. Build optionality into investment decisions. Reverse stress testing: "What carbon price breaks our business model?" Diversification critical.',
+q3:'<strong>🏗️ Scenario C: Too Little, Too Late</strong><br><strong>Assumptions:</strong> Ambitious policy intentions but implementation gaps, technological barriers, and geopolitical fragmentation prevent sufficient action. Partial transition with high costs but inadequate emission reductions.<br><strong>Physical risks:</strong> HIGH — warming reaches 2.5–3°C. Increasing extreme weather, agricultural disruption, water stress, climate migration. Some tipping points triggered.<br><strong>Transition risks:</strong> HIGH — costs of attempted transition without benefits. Stranded green investments if technology disappoints. Policy uncertainty persists.<br><strong>Risk management implications:</strong> Worst combined outcome. Plan for BOTH transition AND physical risks simultaneously. Adaptation investment essential. Insurance market stress. Operational resilience for extreme weather. Supply chain diversification across climate zones.',
+q4:'<strong>🔥 Scenario D: Hot House World</strong><br><strong>Assumptions:</strong> Current policies continued. No significant new climate action. Warming reaches 3–4°C+ by 2100. Some countries act unilaterally but no coordinated global response.<br><strong>Physical risks:</strong> CATASTROPHIC — sea-level rise 0.5–1m+ by 2100. Extreme heat, droughts, flooding. Food insecurity. Mass climate migration (200m+ displaced). Biodiversity collapse. Some regions uninhabitable.<br><strong>Transition risks:</strong> Low initially but massive adaptation costs. Eventually forced transition under crisis conditions.<br><strong>Risk management implications:</strong> Physical risk dominance. Location-based risk assessment critical. Real estate, agriculture, tourism, infrastructure exposed. Insurance availability shrinks (protection gap). Long-term assets (pensions, sovereign bonds) severely impacted. Tail-risk planning essential. Consider: is long-term strategic planning even possible?'
+};
+function show(key){document.getElementById('detail').innerHTML=info[key]}
+</script>
+</body>
+</html>

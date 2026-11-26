@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monte Carlo Simulation — S-Curve</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Calibri,Arial,sans-serif;background:#f8f9fa;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px}
+.container{max-width:850px;width:100%;background:#fff;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.1);padding:25px}
+h1{text-align:center;color:#1F3864;font-size:1.2em;margin-bottom:5px}
+.subtitle{text-align:center;color:#666;font-size:.8em;margin-bottom:15px}
+canvas{width:100%;max-height:350px}
+.controls{display:flex;gap:15px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.control{display:flex;align-items:center;gap:6px;font-size:.8em}
+.control label{font-weight:600;color:#333}
+.btn{background:#1F3864;color:#fff;border:none;padding:8px 18px;border-radius:6px;cursor:pointer;font-size:.8em;font-weight:600}
+.btn:hover{background:#15294d}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:12px}
+.stat{padding:10px;border-radius:6px;text-align:center;border-left:4px solid}
+.stat .label{font-size:.65em;color:#666;text-transform:uppercase;letter-spacing:1px}
+.stat .value{font-size:1.1em;font-weight:700;margin-top:2px}
+.note{margin-top:12px;padding:10px;background:#E8F5E9;border-radius:8px;font-size:.72em;color:#2E7D32;line-height:1.5}
+.source{text-align:center;color:#999;font-size:.68em;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Monte Carlo Simulation — S-Curve (CDF)</h1>
+<p class="subtitle">Project cost risk analysis — click "Run Simulation" to generate new results</p>
+<canvas id="chart" height="300"></canvas>
+<div class="controls">
+<div class="control"><label>Base cost (£m):</label><input type="range" id="base" min="5" max="50" value="20" step="1"><span id="baseVal">£20m</span></div>
+<div class="control"><label>Uncertainty:</label><input type="range" id="unc" min="5" max="40" value="15" step="1"><span id="uncVal">±15%</span></div>
+<button class="btn" onclick="run()">▶ Run Simulation (10,000 trials)</button>
+</div>
+<div class="stats" id="stats"></div>
+<div class="note"><strong>Application:</strong> Monte Carlo simulation is the standard quantitative technique for Schedule Risk Analysis (QSRA) and Cost Risk Analysis (QCRA). Required by HM Treasury Green Book for major public projects (>£10m). Uses @RISK (Palisade), Crystal Ball (Oracle), or open-source libraries. Each input variable is assigned a probability distribution (triangular, PERT, lognormal) and the model runs 10,000+ iterations. The S-curve shows the cumulative probability of achieving a given cost/schedule outcome.</div>
+<p class="source">Source: HM Treasury Green Book (2022); APM Body of Knowledge 7th ed. See: <a href="https://www.gov.uk/government/publications/the-green-book-appraisal-and-evaluation-in-central-government" target="_blank">Green Book</a></p>
+</div>
+<script>
+const canvas=document.getElementById('chart');
+const ctx=canvas.getContext('2d');
+function boxMuller(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function run(){
+const W=canvas.width=canvas.offsetWidth;const H=canvas.height=300;
+const base=parseInt(document.getElementById('base').value)*1e6;
+const unc=parseInt(document.getElementById('unc').value)/100;
+document.getElementById('baseVal').textContent='£'+base/1e6+'m';
+document.getElementById('uncVal').textContent='±'+(unc*100)+'%';
+const N=10000;const results=[];
+for(let i=0;i<N;i++){
+const factor=1+boxMuller()*unc*0.5;
+results.push(base*Math.max(0.5,factor));
+}
+results.sort((a,b)=>a-b);
+const mn=results[0],mx=results[N-1];
+const p10=results[Math.floor(N*0.1)],p50=results[Math.floor(N*0.5)],p80=results[Math.floor(N*0.8)],p90=results[Math.floor(N*0.9)];
+const mean=results.reduce((a,b)=>a+b,0)/N;
+// Draw
+ctx.clearRect(0,0,W,H);
+const ml=70,mr=30,mt=20,mb=40,gw=W-ml-mr,gh=H-mt-mb;
+// S-curve
+ctx.beginPath();ctx.strokeStyle='#2F5496';ctx.lineWidth=2.5;
+for(let i=0;i<N;i+=10){
+const x=ml+(results[i]-mn)/(mx-mn)*gw;
+const y=mt+gh-(i/N)*gh;
+i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+}
+ctx.stroke();
+// Fill under
+ctx.fillStyle='rgba(47,84,150,0.1)';ctx.beginPath();
+ctx.moveTo(ml,mt+gh);
+for(let i=0;i<N;i+=10){
+const x=ml+(results[i]-mn)/(mx-mn)*gw;
+const y=mt+gh-(i/N)*gh;
+ctx.lineTo(x,y);
+}
+ctx.lineTo(ml+gw,mt+gh);ctx.fill();
+// Percentile lines
+function drawPLine(val,pct,color){
+const x=ml+(val-mn)/(mx-mn)*gw;
+const y=mt+gh-(pct/100)*gh;
+ctx.strokeStyle=color;ctx.lineWidth=1;ctx.setLineDash([4,3]);
+ctx.beginPath();ctx.moveTo(ml,y);ctx.lineTo(x,y);ctx.lineTo(x,mt+gh);ctx.stroke();
+ctx.setLineDash([]);
+ctx.fillStyle=color;ctx.font='bold 10px Segoe UI';ctx.textAlign='center';
+ctx.fillText('P'+pct,x,mt+gh+12);
+ctx.fillText('£'+(val/1e6).toFixed(1)+'m',x,mt+gh+24);
+}
+drawPLine(p10,10,'#4CAF50');drawPLine(p50,50,'#FF9800');drawPLine(p80,80,'#F44336');drawPLine(p90,90,'#C62828');
+// Axes
+ctx.strokeStyle='#333';ctx.lineWidth=1;ctx.setLineDash([]);
+ctx.beginPath();ctx.moveTo(ml,mt);ctx.lineTo(ml,mt+gh);ctx.lineTo(ml+gw,mt+gh);ctx.stroke();
+ctx.fillStyle='#666';ctx.font='11px Segoe UI';ctx.textAlign='right';
+for(let p=0;p<=100;p+=20){
+const y=mt+gh-p/100*gh;
+ctx.fillText(p+'%',ml-5,y+4);
+ctx.strokeStyle='#eee';ctx.beginPath();ctx.moveTo(ml,y);ctx.lineTo(ml+gw,y);ctx.stroke();
+}
+ctx.fillStyle='#1F3864';ctx.font='bold 11px Segoe UI';ctx.textAlign='center';
+ctx.save();ctx.translate(15,mt+gh/2);ctx.rotate(-Math.PI/2);ctx.fillText('Cumulative Probability',0,0);ctx.restore();
+ctx.fillText('Total Project Cost',ml+gw/2,mt+gh+36);
+// Stats
+document.getElementById('stats').innerHTML=[
+{l:'P10 (Optimistic)',v:'£'+(p10/1e6).toFixed(2)+'m',c:'#4CAF50',bg:'#E8F5E9'},
+{l:'P50 (Most Likely)',v:'£'+(p50/1e6).toFixed(2)+'m',c:'#FF9800',bg:'#FFF3E0'},
+{l:'Mean',v:'£'+(mean/1e6).toFixed(2)+'m',c:'#2196F3',bg:'#E3F2FD'},
+{l:'P80 (Recommended)',v:'£'+(p80/1e6).toFixed(2)+'m',c:'#F44336',bg:'#FFEBEE'},
+{l:'P90 (Contingency)',v:'£'+(p90/1e6).toFixed(2)+'m',c:'#C62828',bg:'#FCE4EC'}
+].map(s=>`<div class="stat" style="background:${s.bg};border-color:${s.c}"><div class="label">${s.l}</div><div class="value" style="color:${s.c}">${s.v}</div></div>`).join('');
+}
+document.getElementById('base').oninput=()=>{document.getElementById('baseVal').textContent='£'+document.getElementById('base').value+'m'};
+document.getElementById('unc').oninput=()=>{document.getElementById('uncVal').textContent='±'+document.getElementById('unc').value+'%'};
+run();
+</script>
+</body>
+</html>

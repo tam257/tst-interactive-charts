@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Three Lines Model (IIA 2020)</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Calibri,Arial,sans-serif;background:#f8f9fa;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px}
+.container{max-width:800px;width:100%;background:#fff;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.1);padding:30px}
+h1{text-align:center;color:#1F3864;font-size:1.3em;margin-bottom:5px}
+.subtitle{text-align:center;color:#666;font-size:.8em;margin-bottom:20px}
+.board{background:#1F3864;color:#fff;padding:18px;border-radius:10px;text-align:center;margin-bottom:15px;cursor:pointer;transition:all .3s}
+.board:hover{background:#15294d}
+.board h2{font-size:1em;margin-bottom:4px}
+.board p{font-size:.75em;opacity:.85}
+.lines{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:15px}
+.line{padding:20px 15px;border-radius:10px;text-align:center;cursor:pointer;transition:all .3s;color:#fff}
+.line:hover{transform:translateY(-5px);box-shadow:0 8px 20px rgba(0,0,0,.2)}
+.line h3{font-size:.9em;margin-bottom:8px}
+.line .role{font-size:.75em;opacity:.9;line-height:1.4}
+.line1{background:#2F5496}
+.line2{background:#008080}
+.line3{background:#F9A825;color:#333}
+.arrows{display:flex;justify-content:space-between;padding:0 20px;margin-bottom:15px}
+.arrow-group{text-align:center;font-size:.7em;color:#666}
+.arrow-group .arr{font-size:1.5em;color:#1F3864}
+.external{background:#E0E0E0;padding:12px;border-radius:8px;text-align:center;font-size:.8em;color:#555}
+.detail{margin-top:15px;padding:15px;background:#f0f4ff;border-radius:8px;min-height:60px;font-size:.8em;color:#333;line-height:1.5;transition:all .3s}
+.source{text-align:center;color:#999;font-size:.7em;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>The Three Lines Model (IIA, 2020)</h1>
+<p class="subtitle">Click each element for details</p>
+<div class="board" onclick="show('board')">
+<h2>GOVERNING BODY / BOARD</h2>
+<p>Accountability to stakeholders for organisational oversight</p>
+</div>
+<div class="arrows">
+<div class="arrow-group"><div class="arr">↕</div>Reporting<br>Accountability</div>
+<div class="arrow-group"><div class="arr">↕</div>Oversight<br>Direction</div>
+<div class="arrow-group"><div class="arr">⇡</div>Independent<br>Reporting</div>
+</div>
+<div class="lines">
+<div class="line line1" onclick="show('l1')">
+<h3>FIRST LINE</h3>
+<div class="role">Management<br><br>Provision of products &amp; services<br>Managing risk</div>
+</div>
+<div class="line line2" onclick="show('l2')">
+<h3>SECOND LINE</h3>
+<div class="role">Risk &amp; Compliance<br><br>Expertise, support, monitoring &amp; challenge on risk</div>
+</div>
+<div class="line line3" onclick="show('l3')">
+<h3>THIRD LINE</h3>
+<div class="role">Internal Audit<br><br>Independent &amp; objective assurance and advice</div>
+</div>
+</div>
+<div class="external">EXTERNAL ASSURANCE PROVIDERS</div>
+<div class="detail" id="detail">Click any element above to see its role in risk governance.</div>
+<p class="source">Source: Adapted from IIA Three Lines Model (2020). Full guidance: <a href="https://www.theiia.org/en/standards/" target="_blank">IIA Standards</a></p>
+</div>
+<script>
+const info={
+board:'<strong>Governing Body / Board:</strong> Sets risk appetite, approves risk strategy, oversees the effectiveness of the risk management framework. Ensures management maintains effective first- and second-line functions. Provides direction and oversight to all three lines. Under the UK Corporate Governance Code 2018, the board bears ultimate responsibility for risk management and internal control.',
+l1:'<strong>First Line — Management:</strong> Owns and manages risks. Implements controls. Makes risk-reward decisions within risk appetite. Reports risk information upward. Responsible for identifying, assessing, treating, and monitoring risks within their areas of responsibility. Includes business unit managers, operational staff, and front-line supervisors.',
+l2:'<strong>Second Line — Risk &amp; Compliance:</strong> Provides expertise, support, monitoring, and challenge on risk-related matters. Develops risk management frameworks, policies, and tools. Monitors risk exposures against appetite. Reports to governing body on risk. Includes the Chief Risk Officer (CRO), compliance function, and specialist risk teams. Must have sufficient authority and independence.',
+l3:'<strong>Third Line — Internal Audit:</strong> Provides independent, objective assurance on the adequacy and effectiveness of governance, risk management, and control. Reports directly to the audit committee / governing body. Must be independent from management. Follows IIA Global Internal Audit Standards 2024. Chief Audit Executive has direct access to the board.'
+};
+function show(key){document.getElementById('detail').innerHTML=info[key]}
+</script>
+</body>
+</html>

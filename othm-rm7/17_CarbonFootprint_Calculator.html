@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carbon Footprint Calculator — Scope 1/2/3</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Calibri,Arial,sans-serif;background:#f8f9fa;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px}
+.container{max-width:800px;width:100%;background:#fff;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.1);padding:25px}
+h1{text-align:center;color:#1F3864;font-size:1.2em;margin-bottom:15px}
+.scopes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:15px}
+.scope{padding:12px;border-radius:8px;border:2px solid}
+.scope h3{font-size:.85em;margin-bottom:8px}
+.scope label{font-size:.7em;display:block;margin-top:6px;color:#555}
+.scope input{width:100%;padding:5px;border:1px solid #ddd;border-radius:4px;font-size:.8em;margin-top:2px}
+.s1{border-color:#2E7D32;background:#E8F5E9}.s1 h3{color:#2E7D32}
+.s2{border-color:#1565C0;background:#E3F2FD}.s2 h3{color:#1565C0}
+.s3{border-color:#E65100;background:#FFF3E0}.s3 h3{color:#E65100}
+.btn{display:block;width:100%;background:#1F3864;color:#fff;border:none;padding:10px;border-radius:6px;cursor:pointer;font-weight:600;margin-bottom:12px}
+.results{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.res{padding:10px;border-radius:8px;text-align:center}
+.res .v{font-size:1.3em;font-weight:700}.res .l{font-size:.7em;color:#666}
+canvas{width:100%;max-height:200px;margin-bottom:10px}
+.cost{text-align:center;padding:10px;background:#FFEBEE;border-radius:8px;font-size:.85em;margin-bottom:10px}
+.source{text-align:center;color:#999;font-size:.68em;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Organisational Carbon Footprint Calculator</h1>
+<div class="scopes">
+<div class="scope s1"><h3>Scope 1 — Direct</h3>
+<label>Natural gas (MWh/yr)</label><input type="number" id="gas" value="5000">
+<label>Fleet diesel (litres/yr)</label><input type="number" id="diesel" value="50000">
+<label>Fleet petrol (litres/yr)</label><input type="number" id="petrol" value="20000">
+</div>
+<div class="scope s2"><h3>Scope 2 — Electricity</h3>
+<label>Electricity (MWh/yr)</label><input type="number" id="elec" value="3000">
+<label>District heating (MWh/yr)</label><input type="number" id="heat" value="0">
+</div>
+<div class="scope s3"><h3>Scope 3 — Value Chain</h3>
+<label>Business flights (km/yr)</label><input type="number" id="flights" value="500000">
+<label>Employee commute (km/yr)</label><input type="number" id="commute" value="2000000">
+<label>Purchased goods (£m/yr)</label><input type="number" id="goods" value="10">
+</div>
+</div>
+<button class="btn" onclick="calc()">Calculate Carbon Footprint & UK ETS Cost</button>
+<div class="results" id="results"></div>
+<canvas id="chart" height="180"></canvas>
+<div class="cost" id="cost"></div>
+<p class="source">Emission factors: DEFRA/BEIS GHG Conversion Factors 2024. UK ETS allowance price: approx £40/tCO2e (Nov 2024). See: <a href="https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting" target="_blank">DEFRA Factors</a></p>
+</div>
+<script>
+const canvas=document.getElementById('chart');const ctx=canvas.getContext('2d');
+const EF={gas:0.18293,diesel:2.70458/1000*1000,petrol:2.31485/1000*1000,elec:0.20493,heat:0.17,flights:0.000171,commute:0.000112,goods:300};
+function calc(){
+const s1=+document.getElementById('gas').value*EF.gas++document.getElementById('diesel').value*2.70458/1000++document.getElementById('petrol').value*2.31485/1000;
+const s2=+document.getElementById('elec').value*EF.elec++document.getElementById('heat').value*EF.heat;
+const s3=+document.getElementById('flights').value*EF.flights++document.getElementById('commute').value*EF.commute++document.getElementById('goods').value*EF.goods;
+const total=s1+s2+s3;
+const etsPrice=40;const etsCost=total*etsPrice;
+document.getElementById('results').innerHTML=`
+<div class="res" style="background:#E8F5E9"><div class="v" style="color:#2E7D32">${Math.round(s1)}</div><div class="l">Scope 1 (tCO2e)</div></div>
+<div class="res" style="background:#E3F2FD"><div class="v" style="color:#1565C0">${Math.round(s2)}</div><div class="l">Scope 2 (tCO2e)</div></div>
+<div class="res" style="background:#FFF3E0"><div class="v" style="color:#E65100">${Math.round(s3)}</div><div class="l">Scope 3 (tCO2e)</div></div>
+<div class="res" style="background:#FCE4EC"><div class="v" style="color:#C62828">${Math.round(total).toLocaleString()}</div><div class="l">Total (tCO2e)</div></div>`;
+document.getElementById('cost').innerHTML=`<strong>UK ETS Cost at £${etsPrice}/tCO2e: £${Math.round(etsCost).toLocaleString()}</strong> | Under NGFS Net Zero 2050: £${Math.round(total*150).toLocaleString()} at £150/tCO2e`;
+// Chart
+const W=canvas.width=canvas.offsetWidth;const H=canvas.height=180;
+ctx.clearRect(0,0,W,H);
+const vals=[s1,s2,s3];const cols=['#2E7D32','#1565C0','#E65100'];const labels=['Scope 1','Scope 2','Scope 3'];
+const max=Math.max(...vals)*1.2;const bw=60;const gap=40;const startX=(W-3*(bw+gap))/2;
+vals.forEach((v,i)=>{
+const x=startX+i*(bw+gap);const h=v/max*(H-40);
+ctx.fillStyle=cols[i];ctx.fillRect(x,H-30-h,bw,h);
+ctx.fillStyle='#333';ctx.font='bold 11px Segoe UI';ctx.textAlign='center';
+ctx.fillText(Math.round(v)+' t',x+bw/2,H-35-h);
+ctx.fillText(labels[i],x+bw/2,H-12);
+ctx.fillText(Math.round(v/total*100)+'%',x+bw/2,H-15-h/2);
+});
+}
+calc();
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COSO ERM Framework (2017)</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Calibri,Arial,sans-serif;background:#f8f9fa;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px}
+.container{max-width:850px;width:100%;background:#fff;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.1);padding:25px}
+h1{text-align:center;color:#1F3864;font-size:1.25em;margin-bottom:5px}
+.subtitle{text-align:center;color:#666;font-size:.8em;margin-bottom:18px}
+.framework{display:grid;grid-template-columns:1fr;gap:8px}
+.component{display:flex;align-items:stretch;border-radius:8px;overflow:hidden;cursor:pointer;transition:all .3s}
+.component:hover{transform:translateX(5px);box-shadow:0 4px 15px rgba(0,0,0,.15)}
+.comp-num{width:50px;display:flex;align-items:center;justify-content:center;font-size:1.4em;font-weight:800;color:#fff}
+.comp-body{flex:1;padding:12px 15px}
+.comp-body h3{font-size:.9em;margin-bottom:4px}
+.comp-body .principles{font-size:.72em;color:#555;line-height:1.4}
+.c1 .comp-num{background:#1F3864}.c1 .comp-body{background:#E8EDF5}
+.c2 .comp-num{background:#2F5496}.c2 .comp-body{background:#E3EBF6}
+.c3 .comp-num{background:#2E7D32}.c3 .comp-body{background:#E8F5E9}
+.c4 .comp-num{background:#E65100}.c4 .comp-body{background:#FFF3E0}
+.c5 .comp-num{background:#C62828}.c5 .comp-body{background:#FFEBEE}
+.mission{background:#1F3864;color:#fff;text-align:center;padding:12px;border-radius:8px;margin-bottom:10px;font-size:.85em}
+.mission strong{font-size:1.1em}
+.detail{margin-top:12px;padding:12px;background:#f0f4ff;border-radius:8px;min-height:50px;font-size:.78em;color:#333;line-height:1.6}
+.source{text-align:center;color:#999;font-size:.68em;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>COSO Enterprise Risk Management Framework (2017)</h1>
+<p class="subtitle">Integrating with Strategy and Performance — Click each component</p>
+<div class="mission"><strong>Mission, Vision & Core Values</strong><br>Enhanced Value → Strategy → Business Objectives → Performance</div>
+<div class="framework">
+<div class="component c1" onclick="show(1)">
+<div class="comp-num">I</div>
+<div class="comp-body"><h3>Governance & Culture</h3><div class="principles">Principles 1–5: Board oversight, operating structures, desired culture, commitment to core values, attract & retain capable individuals</div></div>
+</div>
+<div class="component c2" onclick="show(2)">
+<div class="comp-num">II</div>
+<div class="comp-body"><h3>Strategy & Objective-Setting</h3><div class="principles">Principles 6–9: Analyse business context, define risk appetite, evaluate alternative strategies, formulate business objectives</div></div>
+</div>
+<div class="component c3" onclick="show(3)">
+<div class="comp-num">III</div>
+<div class="comp-body"><h3>Performance</h3><div class="principles">Principles 10–14: Identify risk, assess severity, prioritise risks, implement risk responses, develop portfolio view</div></div>
+</div>
+<div class="component c4" onclick="show(4)">
+<div class="comp-num">IV</div>
+<div class="comp-body"><h3>Review & Revision</h3><div class="principles">Principles 15–17: Assess substantial change, review risk & performance, pursue improvement in ERM</div></div>
+</div>
+<div class="component c5" onclick="show(5)">
+<div class="comp-num">V</div>
+<div class="comp-body"><h3>Information, Communication & Reporting</h3><div class="principles">Principles 18–20: Leverage information & technology, communicate risk information, report on risk, culture & performance</div></div>
+</div>
+</div>
+<div class="detail" id="detail">Click any component to explore its principles, key activities, and practical application in detail.</div>
+<p class="source">Source: COSO (2017) <em>Enterprise Risk Management — Integrating with Strategy and Performance</em>. <a href="https://www.coso.org/guidance-on-ic" target="_blank">coso.org</a></p>
+</div>
+<script>
+const info={
+1:'<strong>I. Governance & Culture</strong><br><em>5 Principles:</em><br>1. <strong>Board Risk Oversight</strong> — Board exercises oversight of strategy and ERM. Under UK Corporate Governance Code 2018, the board should establish risk appetite and monitor risk management effectiveness.<br>2. <strong>Operating Structures</strong> — Management establishes structures (Three Lines Model) to support strategy and business objectives.<br>3. <strong>Desired Culture</strong> — Organisation defines desired behaviours that characterise its risk culture. Schein (2010) model: artifacts → espoused values → basic assumptions.<br>4. <strong>Core Values</strong> — Organisation demonstrates commitment to integrity and ethical values.<br>5. <strong>Human Capital</strong> — Organisation attracts, develops, and retains capable individuals aligned with strategy. Includes Chief Risk Officer (CRO) appointment and risk competency frameworks.',
+2:'<strong>II. Strategy & Objective-Setting</strong><br><em>4 Principles:</em><br>6. <strong>Business Context</strong> — Organisation analyses internal and external environment (PESTLE, SWOT, Porter\'s Five Forces) as basis for risk identification.<br>7. <strong>Risk Appetite</strong> — Organisation defines risk appetite in context of creating, preserving, and realising value. Expressed through quantitative metrics (VaR limits, loss tolerances) and qualitative statements.<br>8. <strong>Alternative Strategies</strong> — Organisation evaluates alternative strategies and their risk profiles. Risk-adjusted performance measures (RAROC, Sharpe ratio) inform strategic choices.<br>9. <strong>Business Objectives</strong> — Organisation considers risk while establishing objectives at various levels, ensuring alignment with and support for strategy.',
+3:'<strong>III. Performance</strong><br><em>5 Principles:</em><br>10. <strong>Risk Identification</strong> — Organisation identifies risks that impact performance. Techniques: bow-tie analysis, scenario analysis, failure mode analysis (FMEA), horizon scanning, risk workshops.<br>11. <strong>Risk Assessment</strong> — Organisation assesses severity of risk using likelihood × impact (risk matrix), or quantitative methods (Monte Carlo simulation, VaR, Expected Shortfall).<br>12. <strong>Risk Prioritisation</strong> — Organisation prioritises risks as basis for selecting responses. Heat maps, risk ranking, risk velocity assessment.<br>13. <strong>Risk Responses</strong> — Organisation selects and implements responses: Accept, Avoid, Pursue (upside), Reduce, Share/Transfer. Cost-benefit analysis of controls.<br>14. <strong>Portfolio View</strong> — Organisation develops and evaluates a portfolio view of risk. Aggregation across risk categories, correlation analysis, enterprise-level risk reporting to the board.',
+4:'<strong>IV. Review & Revision</strong><br><em>3 Principles:</em><br>15. <strong>Substantial Change</strong> — Organisation identifies and assesses changes that may substantially affect strategy and business objectives. Trigger events: regulatory change, M&A, market disruption, technology shift.<br>16. <strong>Risk & Performance Review</strong> — Organisation reviews entity performance and considers risk. Key Risk Indicators (KRIs), loss event databases, control effectiveness testing, internal audit findings.<br>17. <strong>ERM Improvement</strong> — Organisation pursues improvement of enterprise risk management. Maturity assessment (RIMS Risk Maturity Model), benchmarking, lessons learned, continuous improvement cycle.',
+5:'<strong>V. Information, Communication & Reporting</strong><br><em>3 Principles:</em><br>18. <strong>Information & Technology</strong> — Organisation leverages information systems and technology (GRC platforms: ServiceNow, Archer, SAI360) to support ERM. Data quality, integration, and analytics.<br>19. <strong>Risk Communication</strong> — Organisation uses internal communication channels to support ERM. Risk appetite cascaded to business units, risk reporting dashboards, escalation protocols.<br>20. <strong>Reporting</strong> — Organisation reports on risk, culture, and performance at multiple levels and across the entity. Board risk reports, regulatory reporting (Pillar 3 disclosures), external risk disclosure (TCFD/IFRS S2).'
+};
+function show(n){document.getElementById('detail').innerHTML=info[n]}
+</script>
+</body>
+</html>

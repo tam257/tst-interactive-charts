@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Risk Appetite Framework</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Calibri,Arial,sans-serif;background:#f8f9fa;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px}
+.container{max-width:750px;width:100%;background:#fff;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.1);padding:25px}
+h1{text-align:center;color:#1F3864;font-size:1.2em;margin-bottom:5px}
+.subtitle{text-align:center;color:#666;font-size:.8em;margin-bottom:18px}
+svg{display:block;margin:0 auto}
+.detail{margin-top:12px;padding:12px;background:#f0f4ff;border-radius:8px;min-height:50px;font-size:.78em;color:#333;line-height:1.5}
+.source{text-align:center;color:#999;font-size:.68em;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Risk Appetite, Tolerance & Capacity</h1>
+<p class="subtitle">Click each zone to understand the hierarchy</p>
+<svg viewBox="0 0 500 400" width="100%" style="max-width:500px">
+<!-- Outer circle - Capacity -->
+<circle cx="250" cy="210" r="180" fill="rgba(244,67,54,0.08)" stroke="#F44336" stroke-width="2.5" style="cursor:pointer" onclick="show('cap')"/>
+<text x="250" y="45" text-anchor="middle" font-size="13" font-weight="700" fill="#C62828">RISK CAPACITY</text>
+<!-- Middle circle - Tolerance -->
+<circle cx="250" cy="210" r="130" fill="rgba(255,152,0,0.12)" stroke="#FF9800" stroke-width="2.5" style="cursor:pointer" onclick="show('tol')"/>
+<text x="250" y="95" text-anchor="middle" font-size="13" font-weight="700" fill="#E65100">RISK TOLERANCE</text>
+<!-- Inner circle - Appetite -->
+<circle cx="250" cy="210" r="75" fill="rgba(76,175,80,0.15)" stroke="#4CAF50" stroke-width="2.5" style="cursor:pointer" onclick="show('app')"/>
+<text x="250" y="195" text-anchor="middle" font-size="13" font-weight="700" fill="#2E7D32">RISK</text>
+<text x="250" y="212" text-anchor="middle" font-size="13" font-weight="700" fill="#2E7D32">APPETITE</text>
+<!-- Target -->
+<circle cx="250" cy="230" r="20" fill="#1F3864" style="cursor:pointer" onclick="show('target')"/>
+<text x="250" y="234" text-anchor="middle" font-size="8" font-weight="700" fill="#fff" style="pointer-events:none">TARGET</text>
+<!-- Arrows and labels -->
+<line x1="430" y1="210" x2="385" y2="210" stroke="#C62828" stroke-width="1.5" marker-end="url(#arrowR)"/>
+<text x="435" y="205" font-size="9" fill="#C62828" font-weight="600">Maximum</text>
+<text x="435" y="218" font-size="9" fill="#C62828" font-weight="600">survivable loss</text>
+<line x1="380" y1="130" x2="355" y2="155" stroke="#E65100" stroke-width="1.5" marker-end="url(#arrowO)"/>
+<text x="385" y="125" font-size="9" fill="#E65100" font-weight="600">Acceptable</text>
+<text x="385" y="138" font-size="9" fill="#E65100" font-weight="600">deviation range</text>
+<line x1="140" y1="155" x2="195" y2="185" stroke="#2E7D32" stroke-width="1.5" marker-end="url(#arrowG)"/>
+<text x="50" y="148" font-size="9" fill="#2E7D32" font-weight="600">Amount of risk</text>
+<text x="50" y="161" font-size="9" fill="#2E7D32" font-weight="600">willing to accept</text>
+<!-- Arrow markers -->
+<defs>
+<marker id="arrowR" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C62828"/></marker>
+<marker id="arrowO" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#E65100"/></marker>
+<marker id="arrowG" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2E7D32"/></marker>
+</defs>
+<!-- Breach zone -->
+<text x="250" y="395" text-anchor="middle" font-size="10" fill="#C62828" font-weight="600">Beyond capacity = existential threat</text>
+</svg>
+<div class="detail" id="detail">Click each concentric zone to understand the risk appetite hierarchy and how it cascades through the organisation.</div>
+<p class="source">Source: IRM Risk Appetite & Tolerance Guidance (2011); ISO 31000:2018. See: <a href="https://www.theirm.org/what-we-say/thought-leadership/risk-appetite-and-tolerance/" target="_blank">IRM Guidance</a></p>
+</div>
+<script>
+const info={
+target:'<strong>Risk Target</strong><br>The optimal level of risk the organisation <em>aims</em> to operate at — the sweet spot where risk-taking generates the greatest value within appetite. Set by management for each risk category. Example: a bank targets a loan loss ratio of 0.5% — below appetite of 1.0%, well within tolerance of 1.5%.',
+app:'<strong>Risk Appetite</strong> (Green zone)<br>The <em>amount and type of risk</em> the organisation is willing to pursue or retain in pursuit of its objectives (ISO 31000:2018). Set by the board and expressed through:<br>• <strong>Qualitative statements:</strong> "We will not accept risks that could result in regulatory censure."<br>• <strong>Quantitative metrics:</strong> Maximum VaR of £5m at 99% confidence; credit loss ratio ≤1.0%; operational risk losses ≤0.5% of revenue.<br>Under the UK Corporate Governance Code 2018, the board must determine the nature and extent of the principal risks it is willing to take. PRA SS1/23 requires risk appetite frameworks for PRA-regulated firms.',
+tol:'<strong>Risk Tolerance</strong> (Amber zone)<br>The acceptable <em>variation</em> in performance relative to appetite. Tolerance defines the outer boundary of acceptable risk-taking — a range, not a point. Operating between appetite and tolerance triggers increased monitoring, escalation, and management action to bring exposure back within appetite.<br><strong>Example:</strong> Risk appetite = loan losses ≤1.0%. Tolerance = up to 1.5% before breaching red limits. At 1.2%, the risk committee increases oversight and requires a remediation plan.<br>Tolerance is typically set as KRI thresholds: Green (within appetite) → Amber (within tolerance) → Red (tolerance breached).',
+cap:'<strong>Risk Capacity</strong> (Red zone — outer boundary)<br>The <em>maximum</em> amount of risk the organisation can absorb before its viability is threatened. This is an absolute limit, not a choice. Determined by:<br>• <strong>Financial capacity:</strong> Total capital, reserves, insurance coverage, borrowing capacity.<br>• <strong>Regulatory limits:</strong> Minimum capital requirements (CET1 ratio for banks), solvency ratios (Solvency II for insurers).<br>• <strong>Operational capacity:</strong> Maximum tolerable period of disruption (MTPD) before the business becomes unviable.<br>Exceeding capacity is an <em>existential threat</em> — the organisation may not survive. The gap between tolerance and capacity represents the safety margin. Stress testing (PRA requirements) tests whether the organisation can withstand severe but plausible scenarios within its capacity.'
+};
+function show(key){document.getElementById('detail').innerHTML=info[key]}
+</script>
+</body>
+</html>

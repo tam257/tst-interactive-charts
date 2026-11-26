@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Key Risk Indicator (KRI) Dashboard</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Calibri,Arial,sans-serif;background:#f8f9fa;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px}
+.container{max-width:850px;width:100%;background:#fff;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.1);padding:25px}
+h1{text-align:center;color:#1F3864;font-size:1.2em;margin-bottom:5px}
+.subtitle{text-align:center;color:#666;font-size:.8em;margin-bottom:15px}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:15px}
+.sum-card{padding:12px;border-radius:8px;text-align:center}
+.sum-card .n{font-size:1.6em;font-weight:700}.sum-card .l{font-size:.7em;color:#666}
+.kris{display:flex;flex-direction:column;gap:8px}
+.kri{display:grid;grid-template-columns:200px 1fr 80px 60px;gap:8px;align-items:center;padding:10px;border-radius:8px;border:1px solid #eee;transition:all .3s}
+.kri:hover{box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.kri-name{font-size:.8em;font-weight:600;color:#333}
+.kri-unit{font-size:.65em;color:#999}
+.bar-wrap{height:20px;background:#f0f0f0;border-radius:10px;overflow:hidden;position:relative}
+.bar{height:100%;border-radius:10px;transition:width .5s}
+.threshold{position:absolute;top:0;height:100%;border-left:2px dashed #333;z-index:2}
+.kri-val{font-size:.9em;font-weight:700;text-align:right}
+.badge{font-size:.7em;font-weight:700;padding:3px 8px;border-radius:4px;text-align:center;color:#fff}
+.bg{background:#4CAF50}.by{background:#FFC107;color:#333}.br{background:#F44336}
+.trend{font-size:.7em;margin-top:2px}
+.note{margin-top:12px;padding:10px;background:#E8F5E9;border-radius:8px;font-size:.72em;color:#2E7D32;line-height:1.5}
+.source{text-align:center;color:#999;font-size:.68em;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Key Risk Indicator (KRI) Dashboard — Live Monitoring</h1>
+<p class="subtitle">Simulated real-time KRI monitoring with RAG thresholds — click Refresh for new data</p>
+<div class="summary" id="summary"></div>
+<button onclick="refresh()" style="display:block;margin:0 auto 12px;background:#1F3864;color:#fff;border:none;padding:8px 20px;border-radius:6px;cursor:pointer;font-weight:600;font-size:.8em">🔄 Refresh Data</button>
+<div class="kris" id="kris"></div>
+<div class="note"><strong>RAG Thresholds:</strong> Green = within risk appetite | Amber = within risk tolerance, management action required | Red = tolerance breached, escalation required. KRI thresholds should be calibrated to the organisation's risk appetite statement and reviewed quarterly by the Risk Committee.</div>
+<p class="source">Source: IRM Risk Indicators Guidance; COSO ERM 2017 Principle 14. See: <a href="https://www.theirm.org/" target="_blank">IRM</a></p>
+</div>
+<script>
+const kris=[
+{name:'Cyber incidents (monthly)',unit:'count',green:5,amber:10,red:15,base:3,vol:4},
+{name:'Customer complaints',unit:'per 1,000 accounts',green:2,amber:4,red:6,base:1.5,vol:2},
+{name:'Staff turnover rate',unit:'% annualised',green:10,amber:15,red:20,base:8,vol:5},
+{name:'Overdue audit actions',unit:'count',green:3,amber:8,red:12,base:2,vol:4},
+{name:'Op risk losses (MTD)',unit:'£ thousands',green:200,amber:500,red:800,base:100,vol:300},
+{name:'Regulatory breach reports',unit:'count (quarter)',green:0,amber:2,red:5,base:0,vol:2},
+{name:'System availability',unit:'% uptime',green:99.9,amber:99.5,red:99,base:99.95,vol:0.3,inv:true},
+{name:'Sanctions screening hits',unit:'unresolved',green:5,amber:15,red:25,base:3,vol:8},
+{name:'Model validation overdue',unit:'count',green:2,amber:5,red:8,base:1,vol:3},
+{name:'Third-party risk reviews due',unit:'count',green:3,amber:8,red:12,base:2,vol:4},
+];
+function genVal(k){let v=k.base+Math.random()*k.vol;if(k.inv)v=Math.min(100,k.base+Math.random()*0.1-Math.random()*k.vol);return Math.round(v*10)/10}
+function getRAG(k,v){if(k.inv){if(v>=k.green)return'g';if(v>=k.amber)return'y';return'r'}else{if(v<=k.green)return'g';if(v<=k.amber)return'y';return'r'}}
+function refresh(){
+const el=document.getElementById('kris');el.innerHTML='';
+let gs=0,ys=0,rs=0;
+kris.forEach(k=>{
+const v=genVal(k);const rag=getRAG(k,v);
+if(rag==='g')gs++;else if(rag==='y')ys++;else rs++;
+const pct=k.inv?Math.max(0,Math.min(100,(100-v)/(100-k.red)*100)):Math.min(100,v/k.red*100);
+const col=rag==='g'?'#4CAF50':rag==='y'?'#FFC107':'#F44336';
+const bc=rag==='g'?'bg':rag==='y'?'by':'br';
+const trend=Math.random()>0.5?'↑':'↓';const tc=trend==='↑'?(k.inv?'#C62828':'#C62828'):(k.inv?'#2E7D32':'#2E7D32');
+el.innerHTML+=`<div class="kri"><div><div class="kri-name">${k.name}</div><div class="kri-unit">${k.unit}</div><div class="trend" style="color:${tc}">${trend} vs last period</div></div><div class="bar-wrap"><div class="bar" style="width:${pct}%;background:${col}"></div><div class="threshold" style="left:${k.inv?(100-k.amber)/(100-k.red)*100:k.amber/k.red*100}%"></div></div><div class="kri-val" style="color:${col}">${v}</div><div><span class="badge ${bc}">${rag==='g'?'GREEN':rag==='y'?'AMBER':'RED'}</span></div></div>`;
+});
+document.getElementById('summary').innerHTML=`<div class="sum-card" style="background:#E8F5E9"><div class="n" style="color:#2E7D32">${gs}</div><div class="l">Green</div></div><div class="sum-card" style="background:#FFF3E0"><div class="n" style="color:#E65100">${ys}</div><div class="l">Amber</div></div><div class="sum-card" style="background:#FFEBEE"><div class="n" style="color:#C62828">${rs}</div><div class="l">Red</div></div><div class="sum-card" style="background:#E3F2FD"><div class="n" style="color:#1565C0">${kris.length}</div><div class="l">Total KRIs</div></div>`;
+}
+refresh();
+</script>
+</body>
+</html>

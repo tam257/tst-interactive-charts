@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Black-Scholes Option Pricing Calculator</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Calibri,Arial,sans-serif;background:#f8f9fa;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px}
+.container{max-width:800px;width:100%;background:#fff;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.1);padding:25px}
+h1{text-align:center;color:#1F3864;font-size:1.2em;margin-bottom:5px}
+.subtitle{text-align:center;color:#666;font-size:.8em;margin-bottom:15px}
+.inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px}
+.input-group{display:flex;flex-direction:column;gap:4px}
+.input-group label{font-size:.75em;font-weight:600;color:#333}
+.input-group input{padding:8px;border:1px solid #ddd;border-radius:6px;font-size:.85em;text-align:center}
+.btn{display:block;width:100%;background:#1F3864;color:#fff;border:none;padding:10px;border-radius:6px;cursor:pointer;font-size:.9em;font-weight:600;margin-bottom:15px}
+.btn:hover{background:#15294d}
+.results{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px}
+.result-card{padding:12px;border-radius:8px;text-align:center}
+.result-card .label{font-size:.7em;color:#666;text-transform:uppercase;letter-spacing:1px}
+.result-card .value{font-size:1.4em;font-weight:700;margin-top:4px}
+.call-card{background:#E8F5E9;border-left:4px solid #4CAF50}.call-card .value{color:#2E7D32}
+.put-card{background:#FFEBEE;border-left:4px solid #F44336}.put-card .value{color:#C62828}
+.greeks{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}
+.greek{padding:8px;background:#f0f4ff;border-radius:6px;text-align:center}
+.greek .name{font-size:.65em;color:#2F5496;font-weight:700;text-transform:uppercase}
+.greek .val{font-size:.9em;font-weight:600;margin-top:2px}
+.formula{padding:10px;background:#FFF3E0;border-radius:8px;font-size:.72em;color:#E65100;line-height:1.5;margin-bottom:10px;font-family:monospace}
+.source{text-align:center;color:#999;font-size:.68em;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Black-Scholes Option Pricing Calculator</h1>
+<p class="subtitle">European options on non-dividend-paying stocks — adjust inputs and click Calculate</p>
+<div class="inputs">
+<div class="input-group"><label>Stock Price (S)</label><input type="number" id="S" value="100" step="1"></div>
+<div class="input-group"><label>Strike Price (K)</label><input type="number" id="K" value="100" step="1"></div>
+<div class="input-group"><label>Time to Expiry (T, years)</label><input type="number" id="T" value="1" step="0.1" min="0.01"></div>
+<div class="input-group"><label>Risk-Free Rate (r, %)</label><input type="number" id="r" value="5" step="0.5"></div>
+<div class="input-group"><label>Volatility (sigma, %)</label><input type="number" id="sig" value="20" step="1"></div>
+<div class="input-group"><label>Dividend Yield (q, %)</label><input type="number" id="q" value="0" step="0.5"></div>
+</div>
+<button class="btn" onclick="calc()">Calculate Option Prices & Greeks</button>
+<div class="results">
+<div class="result-card call-card"><div class="label">Call Price</div><div class="value" id="callP">-</div></div>
+<div class="result-card put-card"><div class="label">Put Price</div><div class="value" id="putP">-</div></div>
+</div>
+<div style="font-size:.8em;font-weight:600;color:#1F3864;margin-bottom:6px;">The Greeks (Call / Put)</div>
+<div class="greeks">
+<div class="greek"><div class="name">Delta (Δ)</div><div class="val" id="delta">-</div></div>
+<div class="greek"><div class="name">Gamma (Γ)</div><div class="val" id="gamma">-</div></div>
+<div class="greek"><div class="name">Theta (Θ)</div><div class="val" id="theta">-</div></div>
+<div class="greek"><div class="name">Vega (ν)</div><div class="val" id="vega">-</div></div>
+<div class="greek"><div class="name">Rho (ρ)</div><div class="val" id="rho">-</div></div>
+</div>
+<div class="formula">
+<strong>Black-Scholes Formula:</strong><br>
+C = S·e^(-qT)·N(d₁) - K·e^(-rT)·N(d₂)<br>
+P = K·e^(-rT)·N(-d₂) - S·e^(-qT)·N(-d₁)<br>
+d₁ = [ln(S/K) + (r - q + σ²/2)T] / (σ√T)<br>
+d₂ = d₁ - σ√T
+</div>
+<p class="source">Source: Black, F. & Scholes, M. (1973) JPE, 81(3). DOI: <a href="https://doi.org/10.1086/260062" target="_blank">10.1086/260062</a>; Merton, R.C. (1973) Bell Journal of Economics, 4(1).</p>
+</div>
+<script>
+function N(x){const a1=0.254829592,a2=-0.284496736,a3=1.421413741,a4=-1.453152027,a5=1.061405429,p=0.3275911;const s=x<0?-1:1;x=Math.abs(x)/Math.sqrt(2);const t=1/(1+p*x);const y=1-((((a5*t+a4)*t+a3)*t+a2)*t+a1)*t*Math.exp(-x*x);return 0.5*(1+s*y)}
+function npdf(x){return Math.exp(-0.5*x*x)/Math.sqrt(2*Math.PI)}
+function calc(){
+const S=+document.getElementById('S').value;
+const K=+document.getElementById('K').value;
+const T=+document.getElementById('T').value;
+const r=+document.getElementById('r').value/100;
+const sig=+document.getElementById('sig').value/100;
+const q=+document.getElementById('q').value/100;
+const sqrtT=Math.sqrt(T);
+const d1=(Math.log(S/K)+(r-q+sig*sig/2)*T)/(sig*sqrtT);
+const d2=d1-sig*sqrtT;
+const call=S*Math.exp(-q*T)*N(d1)-K*Math.exp(-r*T)*N(d2);
+const put=K*Math.exp(-r*T)*N(-d2)-S*Math.exp(-q*T)*N(-d1);
+document.getElementById('callP').textContent='£'+call.toFixed(2);
+document.getElementById('putP').textContent='£'+put.toFixed(2);
+const deltaC=Math.exp(-q*T)*N(d1);const deltaP=deltaC-Math.exp(-q*T);
+const gam=Math.exp(-q*T)*npdf(d1)/(S*sig*sqrtT);
+const thetaC=(-S*sig*Math.exp(-q*T)*npdf(d1)/(2*sqrtT)-r*K*Math.exp(-r*T)*N(d2)+q*S*Math.exp(-q*T)*N(d1))/365;
+const thetaP=(-S*sig*Math.exp(-q*T)*npdf(d1)/(2*sqrtT)+r*K*Math.exp(-r*T)*N(-d2)-q*S*Math.exp(-q*T)*N(-d1))/365;
+const vg=S*Math.exp(-q*T)*npdf(d1)*sqrtT/100;
+const rhoC=K*T*Math.exp(-r*T)*N(d2)/100;const rhoP=-K*T*Math.exp(-r*T)*N(-d2)/100;
+document.getElementById('delta').textContent=deltaC.toFixed(4)+' / '+deltaP.toFixed(4);
+document.getElementById('gamma').textContent=gam.toFixed(6);
+document.getElementById('theta').textContent=thetaC.toFixed(4)+' / '+thetaP.toFixed(4);
+document.getElementById('vega').textContent=vg.toFixed(4);
+document.getElementById('rho').textContent=rhoC.toFixed(4)+' / '+rhoP.toFixed(4);
+}
+calc();
+</script>
+</body>
+</html>

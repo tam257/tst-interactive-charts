@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GARCH(1,1) Volatility Clustering Simulator</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Calibri,Arial,sans-serif;background:#f8f9fa;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px}
+.container{max-width:850px;width:100%;background:#fff;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.1);padding:25px}
+h1{text-align:center;color:#1F3864;font-size:1.2em;margin-bottom:5px}
+.subtitle{text-align:center;color:#666;font-size:.8em;margin-bottom:15px}
+canvas{width:100%;border:1px solid #eee;border-radius:6px;margin-bottom:8px}
+.controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.ctrl{display:flex;align-items:center;gap:5px;font-size:.78em}
+.ctrl label{font-weight:600;color:#333}
+.ctrl input{width:70px;text-align:center;padding:4px;border:1px solid #ddd;border-radius:4px}
+.btn{background:#1F3864;color:#fff;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;font-weight:600;font-size:.8em}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.stat{padding:8px;background:#f0f4ff;border-radius:6px;text-align:center}
+.stat .l{font-size:.65em;color:#666}.stat .v{font-size:1em;font-weight:700;color:#1F3864}
+.note{margin-top:10px;padding:10px;background:#FFF3E0;border-radius:8px;font-size:.72em;color:#E65100;line-height:1.5}
+.source{text-align:center;color:#999;font-size:.68em;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>GARCH(1,1) Volatility Clustering Simulator</h1>
+<p class="subtitle">Demonstrates how volatility clusters — large moves follow large moves</p>
+<canvas id="returns" height="150"></canvas>
+<canvas id="vol" height="150"></canvas>
+<div class="controls">
+<div class="ctrl"><label>omega (ω):</label><input type="number" id="omega" value="0.00001" step="0.00001" min="0.000001"></div>
+<div class="ctrl"><label>alpha (α):</label><input type="number" id="alpha" value="0.1" step="0.01" min="0" max="0.5"></div>
+<div class="ctrl"><label>beta (β):</label><input type="number" id="beta" value="0.85" step="0.01" min="0" max="0.99"></div>
+<div class="ctrl"><label>Days:</label><input type="number" id="days" value="500" step="50" min="100" max="2000"></div>
+<button class="btn" onclick="simulate()">▶ Simulate</button>
+</div>
+<div class="stats" id="stats"></div>
+<div class="note">
+<strong>GARCH(1,1):</strong> σ²ₜ = ω + α·ε²ₜ₋₁ + β·σ²ₜ₋₁<br>
+<strong>Persistence:</strong> α + β (closer to 1 = stronger clustering). Must be &lt; 1 for stationarity.<br>
+<strong>Unconditional variance:</strong> ω / (1 - α - β)<br>
+Engle (1982) ARCH; Bollerslev (1986) GARCH. DOI: <a href="https://doi.org/10.2307/1912773" target="_blank">10.2307/1912773</a>
+</div>
+<p class="source">Source: Bollerslev, T. (1986) 'Generalized Autoregressive Conditional Heteroskedasticity', Journal of Econometrics, 31(3).</p>
+</div>
+<script>
+function boxMuller(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function simulate(){
+const omega=+document.getElementById('omega').value;
+const alpha=+document.getElementById('alpha').value;
+const beta=+document.getElementById('beta').value;
+const N=+document.getElementById('days').value;
+const persist=alpha+beta;
+if(persist>=1){alert('α+β must be < 1 for stationarity');return}
+const uncondVar=omega/(1-persist);
+let sig2=uncondVar;
+const returns=[],vols=[];
+for(let i=0;i<N;i++){
+const eps=boxMuller();
+const r=Math.sqrt(sig2)*eps;
+returns.push(r);
+vols.push(Math.sqrt(sig2)*Math.sqrt(252)*100);
+sig2=omega+alpha*r*r+beta*sig2;
+}
+drawChart(document.getElementById('returns'),returns,'Daily Returns','#2F5496',true);
+drawChart(document.getElementById('vol'),vols,'Annualised Volatility (%)','#C62828',false);
+const avgVol=vols.reduce((a,b)=>a+b,0)/N;
+const maxVol=Math.max(...vols);const minVol=Math.min(...vols);
+document.getElementById('stats').innerHTML=`
+<div class="stat"><div class="l">Persistence (α+β)</div><div class="v">${persist.toFixed(3)}</div></div>
+<div class="stat"><div class="l">Avg Vol</div><div class="v">${avgVol.toFixed(1)}%</div></div>
+<div class="stat"><div class="l">Max Vol</div><div class="v">${maxVol.toFixed(1)}%</div></div>
+<div class="stat"><div class="l">Min Vol</div><div class="v">${minVol.toFixed(1)}%</div></div>`;
+}
+function drawChart(canvas,data,label,color,zero){
+const W=canvas.width=canvas.offsetWidth;const H=canvas.height=150;
+const ctx=canvas.getContext('2d');ctx.clearRect(0,0,W,H);
+const ml=50,mr=10,mt=20,mb=25;const gw=W-ml-mr;const gh=H-mt-mb;
+const mn=Math.min(...data);const mx=Math.max(...data);
+const range=mx-mn||1;
+ctx.strokeStyle=color;ctx.lineWidth=1;ctx.beginPath();
+data.forEach((v,i)=>{
+const x=ml+i/data.length*gw;
+const y=mt+gh-(v-mn)/range*gh;
+i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+});
+ctx.stroke();
+if(zero&&mn<0&&mx>0){
+const zy=mt+gh-(0-mn)/range*gh;
+ctx.strokeStyle='#999';ctx.lineWidth=0.5;ctx.setLineDash([3,3]);
+ctx.beginPath();ctx.moveTo(ml,zy);ctx.lineTo(ml+gw,zy);ctx.stroke();
+ctx.setLineDash([]);
+}
+ctx.fillStyle='#333';ctx.font='11px Segoe UI';ctx.textAlign='center';
+ctx.fillText(label,ml+gw/2,H-5);
+ctx.textAlign='right';ctx.font='9px Segoe UI';
+ctx.fillText(mx.toFixed(zero?3:1),ml-4,mt+8);
+ctx.fillText(mn.toFixed(zero?3:1),ml-4,mt+gh);
+}
+simulate();
+</script>
+</body>
+</html>
