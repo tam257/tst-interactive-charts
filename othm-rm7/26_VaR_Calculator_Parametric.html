@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Value at Risk Calculator</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Lato,sans-serif;background:#f8f9fa;color:#1a1a2e;padding:16px}
+.container{max-width:560px;margin:0 auto}
+h2{color:#013565;font-size:1.3rem;margin-bottom:4px;text-align:center}
+.sub{text-align:center;font-size:.8rem;color:#666;margin-bottom:16px}
+.card{background:#fff;border-radius:8px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.1);margin-bottom:16px}
+.card h3{color:#013565;font-size:.95rem;margin-bottom:12px;border-bottom:2px solid #013565;padding-bottom:4px}
+label{font-weight:700;font-size:.82rem;color:#333;display:block;margin-bottom:4px}
+input,select{width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;font-size:.85rem;margin-bottom:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{background:#013565;color:#fff;border:none;padding:10px 20px;border-radius:6px;cursor:pointer;font-size:.9rem;font-weight:700;width:100%;transition:background .2s}
+.btn:hover{background:#024a8a}
+.results{margin-top:16px}
+.result-box{padding:14px;border-radius:8px;margin-bottom:10px;text-align:center}
+.result-box .label{font-size:.8rem;opacity:.85}
+.result-box .value{font-size:1.8rem;font-weight:700}
+.var-box{background:#d32f2f;color:#fff}
+.es-box{background:#ff6f00;color:#fff}
+.info-box{background:#e8edf2;color:#013565}
+.formula{background:#f5f5f5;padding:10px;border-radius:4px;font-family:monospace;font-size:.78rem;margin:8px 0;color:#333;text-align:center}
+.note{font-size:.75rem;color:#888;margin-top:4px;font-style:italic}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>Value at Risk (VaR) Calculator</h2>
+<p class="sub">Parametric (Variance-Covariance) Method</p>
+
+<div class="card">
+<h3>Portfolio Parameters</h3>
+<div class="row">
+<div>
+<label>Portfolio Value (£)</label>
+<input type="number" id="pv" value="10000000" step="100000">
+</div>
+<div>
+<label>Expected Return (% p.a.)</label>
+<input type="number" id="er" value="8" step="0.1">
+</div>
+</div>
+<div class="row">
+<div>
+<label>Annual Volatility (σ %)</label>
+<input type="number" id="vol" value="15" step="0.1">
+</div>
+<div>
+<label>Confidence Level</label>
+<select id="cl">
+<option value="1.645">90%</option>
+<option value="1.96">95%</option>
+<option value="2.326" selected>99%</option>
+<option value="2.576">99.5%</option>
+</select>
+</div>
+</div>
+<div class="row">
+<div>
+<label>Holding Period (days)</label>
+<input type="number" id="hp" value="10" min="1" max="252">
+</div>
+<div>
+<label>Trading Days / Year</label>
+<input type="number" id="td" value="252">
+</div>
+</div>
+<button class="btn" onclick="calc()">Calculate VaR & ES</button>
+</div>
+
+<div class="results" id="results" style="display:none">
+<div class="result-box var-box">
+<div class="label">Value at Risk (VaR)</div>
+<div class="value" id="varVal"></div>
+<div class="label" id="varPct"></div>
+</div>
+<div class="result-box es-box">
+<div class="label">Expected Shortfall (CVaR)</div>
+<div class="value" id="esVal"></div>
+<div class="label" id="esPct"></div>
+</div>
+<div class="result-box info-box">
+<div class="label">Interpretation</div>
+<div id="interp" style="font-size:.85rem;margin-top:4px"></div>
+</div>
+<div class="formula" id="formulaText"></div>
+<p class="note">Parametric VaR assumes normally distributed returns. For fat-tailed distributions, consider Historical Simulation or Monte Carlo methods.</p>
+</div>
+</div>
+
+<script>
+function fmt(n){return '£'+n.toLocaleString('en-GB',{maximumFractionDigits:0})}
+function calc(){
+  const pv=+document.getElementById('pv').value;
+  const er=+document.getElementById('er').value/100;
+  const vol=+document.getElementById('vol').value/100;
+  const z=+document.getElementById('cl').value;
+  const hp=+document.getElementById('hp').value;
+  const td=+document.getElementById('td').value;
+  const cl=document.getElementById('cl');
+  const clPct=cl.options[cl.selectedIndex].text;
+
+  const dailyVol=vol/Math.sqrt(td);
+  const dailyRet=er/td;
+  const periodVol=dailyVol*Math.sqrt(hp);
+  const periodRet=dailyRet*hp;
+
+  const varPct=z*periodVol-periodRet;
+  const varAbs=varPct*pv;
+
+  // ES for normal distribution: ES = μ - σ × φ(z)/Φ(-z)
+  const phi_z=Math.exp(-z*z/2)/Math.sqrt(2*Math.PI);
+  const alpha=1-parseFloat(cl.options[cl.selectedIndex].text)/100;
+  const esPct=(phi_z/alpha)*periodVol-periodRet;
+  const esAbs=esPct*pv;
+
+  document.getElementById('varVal').textContent=fmt(varAbs);
+  document.getElementById('varPct').textContent=(varPct*100).toFixed(2)+'% of portfolio';
+  document.getElementById('esVal').textContent=fmt(esAbs);
+  document.getElementById('esPct').textContent=(esPct*100).toFixed(2)+'% of portfolio';
+  document.getElementById('interp').innerHTML=
+    `With ${clPct} confidence, the maximum expected loss over ${hp} trading day${hp>1?'s':''} is <b>${fmt(varAbs)}</b>. If losses exceed VaR, the average loss (ES) would be <b>${fmt(esAbs)}</b>.`;
+  document.getElementById('formulaText').textContent=
+    `VaR = z(${z}) × σ_period(${(periodVol*100).toFixed(2)}%) × Portfolio(${fmt(pv)}) = ${fmt(varAbs)}`;
+  document.getElementById('results').style.display='block';
+}
+calc();
+</script>
+</body>
+</html>

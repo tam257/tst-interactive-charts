@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Risk Register Builder</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Lato,sans-serif;background:#f8f9fa;color:#1a1a2e;padding:16px}
+.container{max-width:640px;margin:0 auto}
+h2{color:#013565;font-size:1.3rem;margin-bottom:4px;text-align:center}
+.sub{text-align:center;font-size:.8rem;color:#666;margin-bottom:16px}
+.form{background:#fff;border-radius:8px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.form h3{color:#013565;font-size:.95rem;margin-bottom:12px;border-bottom:2px solid #013565;padding-bottom:4px}
+label{font-weight:700;font-size:.82rem;color:#333;display:block;margin-bottom:4px}
+input,select,textarea{width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;font-size:.82rem;margin-bottom:10px;font-family:inherit}
+textarea{resize:vertical;min-height:60px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.btn{background:#013565;color:#fff;border:none;padding:10px 16px;border-radius:6px;cursor:pointer;font-size:.85rem;font-weight:700;width:100%;transition:background .2s}
+.btn:hover{background:#024a8a}
+.btn-sec{background:#e8edf2;color:#013565;margin-top:8px}
+.btn-sec:hover{background:#d0daea}
+.register{margin-top:16px}
+.risk-card{background:#fff;border-radius:8px;padding:12px;box-shadow:0 1px 4px rgba(0,0,0,.1);margin-bottom:8px;border-left:4px solid}
+.risk-card.low{border-color:#4caf50}
+.risk-card.medium{border-color:#ffb300}
+.risk-card.high{border-color:#ff6f00}
+.risk-card.critical{border-color:#d32f2f}
+.risk-header{display:flex;justify-content:space-between;align-items:center}
+.risk-title{font-weight:700;font-size:.9rem;color:#013565}
+.risk-score{padding:4px 10px;border-radius:12px;font-size:.75rem;font-weight:700;color:#fff}
+.risk-score.low{background:#4caf50}
+.risk-score.medium{background:#ffb300;color:#1a1a2e}
+.risk-score.high{background:#ff6f00}
+.risk-score.critical{background:#d32f2f}
+.risk-detail{font-size:.78rem;color:#555;margin-top:6px;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.risk-detail span{display:block}
+.risk-del{background:none;border:none;color:#d32f2f;cursor:pointer;font-size:.8rem}
+.stats{background:#013565;color:#fff;border-radius:8px;padding:14px;margin-top:16px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.stat .num{font-size:1.4rem;font-weight:700}
+.stat .lab{font-size:.65rem;opacity:.8}
+.empty{text-align:center;padding:24px;color:#999;font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>Risk Register Builder</h2>
+<p class="sub">Build a professional risk register — add, rate and track risks</p>
+
+<div class="form">
+<h3>Add a Risk</h3>
+<label>Risk Description</label>
+<input type="text" id="desc" placeholder="e.g. Cyber attack compromises customer data">
+<label>Risk Category</label>
+<select id="cat">
+<option>Strategic</option><option>Operational</option><option>Financial</option><option>Compliance</option><option>Reputational</option><option>Environmental</option>
+</select>
+<div class="row">
+<div><label>Likelihood (1–5)</label><select id="lik"><option value="1">1 — Rare</option><option value="2">2 — Unlikely</option><option value="3" selected>3 — Possible</option><option value="4">4 — Likely</option><option value="5">5 — Almost Certain</option></select></div>
+<div><label>Impact (1–5)</label><select id="imp"><option value="1">1 — Negligible</option><option value="2">2 — Minor</option><option value="3" selected>3 — Moderate</option><option value="4">4 — Major</option><option value="5">5 — Catastrophic</option></select></div>
+</div>
+<label>Risk Owner</label>
+<input type="text" id="owner" placeholder="e.g. Chief Information Security Officer">
+<label>Treatment Strategy</label>
+<select id="treat"><option>Avoid</option><option>Reduce</option><option selected>Transfer</option><option>Accept</option></select>
+<label>Control Measures</label>
+<textarea id="controls" placeholder="e.g. Implement MFA, annual penetration testing, cyber insurance"></textarea>
+<button class="btn" onclick="addRisk()">Add to Register</button>
+</div>
+
+<div class="stats" id="stats" style="display:none">
+<div class="stat"><div class="num" id="sTotal">0</div><div class="lab">Total</div></div>
+<div class="stat"><div class="num" id="sHigh">0</div><div class="lab">High/Critical</div></div>
+<div class="stat"><div class="num" id="sAvg">0</div><div class="lab">Avg Score</div></div>
+<div class="stat"><div class="num" id="sTop">-</div><div class="lab">Top Category</div></div>
+</div>
+
+<div class="register" id="register"><div class="empty">No risks added yet. Use the form above to build your register.</div></div>
+
+<button class="btn btn-sec" onclick="exportCSV()" style="display:none" id="expBtn">Export as CSV</button>
+</div>
+
+<script>
+let risks=[];
+function getLevel(s){if(s>=20)return'critical';if(s>=10)return'high';if(s>=5)return'medium';return'low';}
+function getLevelLabel(s){if(s>=20)return'CRITICAL';if(s>=10)return'HIGH';if(s>=5)return'MEDIUM';return'LOW';}
+
+function addRisk(){
+  const d=document.getElementById('desc').value.trim();
+  if(!d)return;
+  const l=+document.getElementById('lik').value;
+  const i=+document.getElementById('imp').value;
+  risks.push({
+    id:Date.now(),desc:d,cat:document.getElementById('cat').value,
+    lik:l,imp:i,score:l*i,
+    owner:document.getElementById('owner').value.trim()||'Unassigned',
+    treat:document.getElementById('treat').value,
+    controls:document.getElementById('controls').value.trim()
+  });
+  document.getElementById('desc').value='';
+  document.getElementById('owner').value='';
+  document.getElementById('controls').value='';
+  render();
+}
+
+function delRisk(id){risks=risks.filter(r=>r.id!==id);render();}
+
+function render(){
+  const reg=document.getElementById('register');
+  if(!risks.length){reg.innerHTML='<div class="empty">No risks added yet.</div>';document.getElementById('stats').style.display='none';document.getElementById('expBtn').style.display='none';return;}
+
+  const sorted=[...risks].sort((a,b)=>b.score-a.score);
+  reg.innerHTML=sorted.map(r=>{
+    const lv=getLevel(r.score);
+    return`<div class="risk-card ${lv}">
+      <div class="risk-header">
+        <span class="risk-title">${r.desc}</span>
+        <span class="risk-score ${lv}">${r.score} ${getLevelLabel(r.score)}</span>
+      </div>
+      <div class="risk-detail">
+        <span><b>Category:</b> ${r.cat}</span><span><b>Owner:</b> ${r.owner}</span>
+        <span><b>L×I:</b> ${r.lik}×${r.imp}</span><span><b>Treatment:</b> ${r.treat}</span>
+      </div>
+      ${r.controls?`<div style="font-size:.75rem;color:#666;margin-top:4px"><b>Controls:</b> ${r.controls}</div>`:''}
+      <button class="risk-del" onclick="delRisk(${r.id})">Remove</button>
+    </div>`;
+  }).join('');
+
+  document.getElementById('stats').style.display='grid';
+  document.getElementById('expBtn').style.display='block';
+  document.getElementById('sTotal').textContent=risks.length;
+  document.getElementById('sHigh').textContent=risks.filter(r=>r.score>=10).length;
+  document.getElementById('sAvg').textContent=(risks.reduce((s,r)=>s+r.score,0)/risks.length).toFixed(1);
+  const catCount={};risks.forEach(r=>catCount[r.cat]=(catCount[r.cat]||0)+1);
+  document.getElementById('sTop').textContent=Object.entries(catCount).sort((a,b)=>b[1]-a[1])[0][0];
+}
+
+function exportCSV(){
+  let csv='ID,Description,Category,Likelihood,Impact,Score,Level,Owner,Treatment,Controls\n';
+  risks.forEach((r,i)=>{
+    csv+=`${i+1},"${r.desc}",${r.cat},${r.lik},${r.imp},${r.score},${getLevelLabel(r.score)},"${r.owner}",${r.treat},"${r.controls}"\n`;
+  });
+  navigator.clipboard.writeText(csv).then(()=>alert('CSV copied to clipboard!')).catch(()=>{});
+}
+</script>
+</body>
+</html>

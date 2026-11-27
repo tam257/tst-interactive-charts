@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IIA Three Lines Model — Interactive</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Lato,sans-serif;background:#f8f9fa;color:#1a1a2e;padding:16px}
+.container{max-width:620px;margin:0 auto}
+h2{color:#013565;font-size:1.3rem;margin-bottom:4px;text-align:center}
+.sub{text-align:center;font-size:.8rem;color:#666;margin-bottom:16px}
+.model{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.gov{background:#013565;color:#fff;padding:12px;border-radius:8px;text-align:center}
+.gov h3{font-size:1rem;margin-bottom:4px}
+.gov p{font-size:.78rem;opacity:.85}
+.lines{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.line{border-radius:8px;padding:14px 10px;text-align:center;cursor:pointer;transition:all .3s;border:3px solid transparent}
+.line:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.line.active{border-color:#013565;box-shadow:0 4px 16px rgba(1,53,101,.3)}
+.line h4{font-size:.85rem;margin-bottom:6px}
+.line p{font-size:.72rem;opacity:.85}
+.l1{background:#2196f3;color:#fff}
+.l2{background:#4caf50;color:#fff}
+.l3{background:#ff9800;color:#fff}
+.ext{background:#e8edf2;border-radius:8px;padding:10px;text-align:center;font-size:.8rem;color:#013565;font-weight:700}
+.detail{background:#fff;border-radius:8px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.1);min-height:200px}
+.detail h3{color:#013565;font-size:1rem;margin-bottom:8px}
+.detail ul{padding-left:18px;font-size:.85rem;line-height:1.6}
+.detail li{margin-bottom:4px}
+.quiz{background:#fff;border-radius:8px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.1);margin-top:16px}
+.quiz h3{color:#013565;font-size:.95rem;margin-bottom:12px}
+.drag-area{min-height:40px;border:2px dashed #ccc;border-radius:6px;padding:8px;margin:8px 0;display:flex;flex-wrap:wrap;gap:6px;transition:border-color .2s}
+.drag-area.over{border-color:#013565;background:#f0f4ff}
+.drag-area.correct{border-color:#4caf50;background:#e8f5e9}
+.drag-area.wrong{border-color:#d32f2f;background:#ffebee}
+.chip{padding:6px 12px;border-radius:16px;font-size:.78rem;font-weight:700;cursor:grab;user-select:none;transition:all .2s}
+.chip:active{cursor:grabbing;transform:scale(1.05)}
+.chip-1{background:#bbdefb;color:#0d47a1}
+.chip-2{background:#c8e6c9;color:#1b5e20}
+.chip-3{background:#ffe0b2;color:#e65100}
+.score{text-align:center;padding:12px;border-radius:8px;margin-top:12px;font-weight:700}
+.score.pass{background:#e8f5e9;color:#2e7d32}
+.score.fail{background:#ffebee;color:#c62828}
+.btn{background:#013565;color:#fff;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;font-size:.82rem;font-weight:700;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>IIA Three Lines Model (2020)</h2>
+<p class="sub">Click each line to explore its role, then test your knowledge below</p>
+
+<div class="model">
+<div class="gov"><h3>Governing Body</h3><p>Accountability to stakeholders for organisational oversight</p></div>
+<div class="lines">
+<div class="line l1" onclick="show(1)" id="line1"><h4>1st Line</h4><p>Management</p></div>
+<div class="line l2" onclick="show(2)" id="line2"><h4>2nd Line</h4><p>Risk & Compliance</p></div>
+<div class="line l3" onclick="show(3)" id="line3"><h4>3rd Line</h4><p>Internal Audit</p></div>
+</div>
+<div class="ext">External Assurance Providers</div>
+</div>
+
+<div class="detail" id="detail">
+<h3>Select a line above to explore</h3>
+<p style="font-size:.85rem;color:#666">Each line has distinct roles and responsibilities in the governance framework.</p>
+</div>
+
+<div class="quiz">
+<h3>Drag each function to the correct line:</h3>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px" id="chips"></div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+<div><div style="font-size:.78rem;font-weight:700;color:#0d47a1;margin-bottom:4px">1st Line</div><div class="drag-area" id="drop1" data-line="1"></div></div>
+<div><div style="font-size:.78rem;font-weight:700;color:#1b5e20;margin-bottom:4px">2nd Line</div><div class="drag-area" id="drop2" data-line="2"></div></div>
+<div><div style="font-size:.78rem;font-weight:700;color:#e65100;margin-bottom:4px">3rd Line</div><div class="drag-area" id="drop3" data-line="3"></div></div>
+</div>
+<button class="btn" onclick="checkAnswers()">Check Answers</button>
+<div id="scoreArea"></div>
+</div>
+</div>
+
+<script>
+const info={
+1:{title:'1st Line — Management',items:['Provides products and services to clients','Manages risk as part of day-to-day operations','Owns and manages risk and controls','Implements corrective actions','Reports on risk events and control effectiveness','Maintains the internal control environment']},
+2:{title:'2nd Line — Risk Management & Compliance',items:['Provides expertise, support, monitoring and challenge','Develops risk management frameworks and policies','Monitors compliance with laws and regulations','Facilitates and oversees risk identification','Reports on adequacy and effectiveness of controls','Independent from the 1st Line but not from management']},
+3:{title:'3rd Line — Internal Audit',items:['Provides independent and objective assurance','Reports directly to the Governing Body','Assesses effectiveness of governance and risk management','Not responsible for managing risks (advisory only)','Follows IIA Global Internal Audit Standards 2024','Has unrestricted access to records, personnel and assets']}
+};
+
+function show(n){
+  document.querySelectorAll('.line').forEach(l=>l.classList.remove('active'));
+  document.getElementById('line'+n).classList.add('active');
+  const d=info[n];
+  document.getElementById('detail').innerHTML=`<h3>${d.title}</h3><ul>${d.items.map(i=>'<li>'+i+'</li>').join('')}</ul>`;
+}
+
+const functions=[
+  {text:'Business unit managers',line:1},
+  {text:'Risk management function',line:2},
+  {text:'Internal audit team',line:3},
+  {text:'Compliance monitoring',line:2},
+  {text:'Operational staff',line:1},
+  {text:'Assurance to board',line:3}
+];
+
+const chips=document.getElementById('chips');
+functions.sort(()=>Math.random()-.5).forEach((f,i)=>{
+  const c=document.createElement('div');
+  c.className='chip chip-'+f.line;
+  c.textContent=f.text;
+  c.draggable=true;
+  c.dataset.line=f.line;
+  c.dataset.id=i;
+  c.ondragstart=e=>{e.dataTransfer.setData('text',i);};
+  chips.appendChild(c);
+});
+
+document.querySelectorAll('.drag-area').forEach(area=>{
+  area.ondragover=e=>{e.preventDefault();area.classList.add('over');};
+  area.ondragleave=()=>area.classList.remove('over');
+  area.ondrop=e=>{
+    e.preventDefault();area.classList.remove('over');
+    const id=e.dataTransfer.getData('text');
+    const chip=document.querySelector(`[data-id="${id}"]`);
+    if(chip)area.appendChild(chip);
+  };
+});
+
+function checkAnswers(){
+  let correct=0,total=0;
+  document.querySelectorAll('.drag-area').forEach(area=>{
+    const line=area.dataset.line;
+    area.querySelectorAll('.chip').forEach(chip=>{
+      total++;
+      if(chip.dataset.line===line){correct++;area.classList.add('correct');area.classList.remove('wrong');}
+      else{area.classList.add('wrong');area.classList.remove('correct');}
+    });
+  });
+  const pct=total?Math.round(correct/total*100):0;
+  document.getElementById('scoreArea').innerHTML=
+    `<div class="score ${pct>=80?'pass':'fail'}">${correct}/${total} correct (${pct}%) — ${pct>=80?'Well done!':'Try again — drag misplaced items to the correct line.'}</div>`;
+}
+</script>
+</body>
+</html>

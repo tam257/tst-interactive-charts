@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PESTLE Analysis Builder</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Lato,sans-serif;background:#f8f9fa;color:#1a1a2e;padding:16px}
+.container{max-width:640px;margin:0 auto}
+h2{color:#013565;font-size:1.3rem;margin-bottom:4px;text-align:center}
+.sub{text-align:center;font-size:.8rem;color:#666;margin-bottom:16px}
+.tabs{display:flex;gap:4px;margin-bottom:16px;flex-wrap:wrap}
+.tab{padding:8px 12px;border-radius:6px 6px 0 0;cursor:pointer;font-size:.78rem;font-weight:700;color:#fff;transition:all .2s;flex:1;text-align:center;min-width:80px}
+.tab:hover{opacity:.85}
+.tab.active{box-shadow:0 -2px 0 2px rgba(255,255,255,.8);transform:translateY(-2px)}
+.t-p{background:#d32f2f}.t-e{background:#1565c0}.t-s{background:#2e7d32}.t-t{background:#7b1fa2}.t-l{background:#e65100}.t-en{background:#00695c}
+.panel{background:#fff;border-radius:0 8px 8px 8px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.1);min-height:280px}
+.panel h3{font-size:.95rem;margin-bottom:4px}
+.panel .desc{font-size:.78rem;color:#666;margin-bottom:12px}
+.factor{display:flex;gap:8px;align-items:center;margin-bottom:8px;padding:8px;background:#f8f9fa;border-radius:6px}
+.factor input{flex:1;padding:6px;border:1px solid #ccc;border-radius:4px;font-size:.82rem}
+.factor select{width:80px;padding:6px;border:1px solid #ccc;border-radius:4px;font-size:.78rem}
+.factor .del{background:none;border:none;color:#d32f2f;cursor:pointer;font-size:1.1rem;padding:4px}
+.add-btn{background:none;border:2px dashed #ccc;color:#666;padding:8px;border-radius:6px;cursor:pointer;width:100%;font-size:.82rem;transition:all .2s}
+.add-btn:hover{border-color:#013565;color:#013565}
+.summary{background:#013565;color:#fff;border-radius:8px;padding:16px;margin-top:16px}
+.summary h3{font-size:1rem;margin-bottom:8px}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.summary-item{text-align:center;padding:8px;border-radius:6px;background:rgba(255,255,255,.1)}
+.summary-item .num{font-size:1.5rem;font-weight:700}
+.summary-item .lab{font-size:.7rem;opacity:.8}
+.export-btn{background:#fff;color:#013565;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;font-size:.82rem;font-weight:700;margin-top:12px;width:100%}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>PESTLE Analysis Builder</h2>
+<p class="sub">Identify and rate external factors affecting your organisation</p>
+
+<div class="tabs">
+<div class="tab t-p active" onclick="showTab('P')">Political</div>
+<div class="tab t-e" onclick="showTab('E')">Economic</div>
+<div class="tab t-s" onclick="showTab('S')">Social</div>
+<div class="tab t-t" onclick="showTab('T')">Technological</div>
+<div class="tab t-l" onclick="showTab('L')">Legal</div>
+<div class="tab t-en" onclick="showTab('En')">Environmental</div>
+</div>
+
+<div class="panel" id="panel"></div>
+
+<div class="summary" id="summary">
+<h3>Analysis Summary</h3>
+<div class="summary-grid" id="summaryGrid"></div>
+<button class="export-btn" onclick="exportText()">Copy Summary to Clipboard</button>
+</div>
+</div>
+
+<script>
+const cats={
+P:{name:'Political',color:'#d32f2f',desc:'Government policies, political stability, trade regulations, tax policy, labour law changes',examples:['Government stability','Trade policy changes','Tax reform','Regulatory bodies','Political pressure groups']},
+E:{name:'Economic',color:'#1565c0',desc:'Economic growth, exchange rates, inflation, interest rates, disposable income, unemployment',examples:['GDP growth rate','Interest rate trends','Exchange rate volatility','Inflation pressure','Consumer confidence']},
+S:{name:'Social',color:'#2e7d32',desc:'Demographics, cultural attitudes, lifestyle changes, education, health consciousness',examples:['Ageing population','Remote work trends','Health awareness','Diversity expectations','Skills shortages']},
+T:{name:'Technological',color:'#7b1fa2',desc:'Innovation, automation, R&D, technology incentives, rate of technological change',examples:['AI and automation','Cybersecurity threats','Digital transformation','IoT adoption','Cloud computing']},
+L:{name:'Legal',color:'#e65100',desc:'Employment law, consumer protection, health and safety, data protection, competition law',examples:['GDPR compliance','Health & safety regulations','Employment law changes','Consumer protection','Anti-bribery legislation']},
+En:{name:'Environmental',color:'#00695c',desc:'Climate change, sustainability, carbon targets, environmental regulations, waste management',examples:['Net zero targets','Climate risk disclosure','Circular economy','Biodiversity impact','Energy transition']}
+};
+
+const data={P:[],E:[],S:[],T:[],L:[],En:[]};
+let current='P';
+
+// Initialize with example factors
+Object.keys(cats).forEach(k=>{
+  data[k]=[{text:cats[k].examples[0],impact:'Medium'},{text:cats[k].examples[1],impact:'High'}];
+});
+
+function showTab(k){
+  current=k;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelector('.tab.t-'+k.toLowerCase()).classList.add('active');
+  render();
+}
+
+function render(){
+  const c=cats[current];
+  let html=`<h3 style="color:${c.color}">${c.name} Factors</h3><p class="desc">${c.desc}</p>`;
+  data[current].forEach((f,i)=>{
+    html+=`<div class="factor">
+      <input value="${f.text}" oninput="data['${current}'][${i}].text=this.value;updateSummary()">
+      <select onchange="data['${current}'][${i}].impact=this.value;updateSummary()">
+        <option ${f.impact==='Low'?'selected':''}>Low</option>
+        <option ${f.impact==='Medium'?'selected':''}>Medium</option>
+        <option ${f.impact==='High'?'selected':''}>High</option>
+      </select>
+      <button class="del" onclick="data['${current}'].splice(${i},1);render();updateSummary()">×</button>
+    </div>`;
+  });
+  html+=`<button class="add-btn" onclick="data['${current}'].push({text:'',impact:'Medium'});render()">+ Add Factor</button>`;
+  document.getElementById('panel').innerHTML=html;
+  updateSummary();
+}
+
+function updateSummary(){
+  const grid=document.getElementById('summaryGrid');
+  let html='';
+  Object.keys(cats).forEach(k=>{
+    const high=data[k].filter(f=>f.impact==='High').length;
+    const total=data[k].filter(f=>f.text.trim()).length;
+    html+=`<div class="summary-item"><div class="num">${total}</div><div class="lab">${cats[k].name}<br>${high} High</div></div>`;
+  });
+  grid.innerHTML=html;
+}
+
+function exportText(){
+  let text='PESTLE ANALYSIS\n================\n\n';
+  Object.keys(cats).forEach(k=>{
+    const items=data[k].filter(f=>f.text.trim());
+    if(items.length){
+      text+=cats[k].name.toUpperCase()+'\n';
+      items.forEach(f=>text+=`  • ${f.text} [${f.impact}]\n`);
+      text+='\n';
+    }
+  });
+  navigator.clipboard.writeText(text).then(()=>alert('Copied to clipboard!')).catch(()=>{});
+}
+
+showTab('P');
+</script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Risk Assessment Matrix — Interactive</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Lato,sans-serif;background:#f8f9fa;color:#1a1a2e;padding:16px}
+h2{color:#013565;font-size:1.3rem;margin-bottom:12px;text-align:center}
+.container{max-width:640px;margin:0 auto}
+.matrix{display:grid;grid-template-columns:auto repeat(5,1fr);grid-template-rows:auto repeat(5,1fr);gap:2px;margin:16px 0}
+.matrix .header{background:#013565;color:#fff;padding:8px 4px;text-align:center;font-size:.75rem;font-weight:700}
+.matrix .y-label{background:#013565;color:#fff;padding:8px 4px;text-align:center;font-size:.75rem;font-weight:700;writing-mode:vertical-rl;transform:rotate(180deg)}
+.matrix .cell{padding:12px 4px;text-align:center;font-size:.7rem;font-weight:700;cursor:pointer;border:2px solid transparent;transition:all .2s}
+.matrix .cell:hover{border-color:#013565;transform:scale(1.05)}
+.matrix .cell.selected{border-color:#013565;box-shadow:0 0 8px rgba(1,53,101,.4)}
+.low{background:#4caf50;color:#fff}
+.medium{background:#ffb300;color:#1a1a2e}
+.high{background:#ff6f00;color:#fff}
+.critical{background:#d32f2f;color:#fff}
+.corner{background:#e8edf2}
+.form{background:#fff;border-radius:8px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.1);margin-top:16px}
+.form label{font-weight:700;font-size:.85rem;color:#013565;display:block;margin-bottom:4px}
+.form input,.form select{width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;font-size:.85rem;margin-bottom:12px}
+.result{background:#013565;color:#fff;padding:12px;border-radius:8px;text-align:center;margin-top:12px;font-size:.95rem}
+.result .score{font-size:2rem;font-weight:700}
+.result .level{font-size:1.1rem;margin-top:4px}
+.legend{display:flex;gap:8px;justify-content:center;margin:12px 0;flex-wrap:wrap}
+.legend span{padding:4px 10px;border-radius:4px;font-size:.75rem;font-weight:700}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>5×5 Risk Assessment Matrix</h2>
+<p style="text-align:center;font-size:.85rem;color:#555;margin-bottom:8px">Click a cell or use the form below to assess a risk</p>
+
+<div class="legend">
+<span class="low">Low (1–4)</span>
+<span class="medium">Medium (5–9)</span>
+<span class="high">High (10–16)</span>
+<span class="critical">Critical (20–25)</span>
+</div>
+
+<div class="matrix" id="matrix"></div>
+
+<div class="form">
+<label>Risk Description</label>
+<input type="text" id="riskName" placeholder="e.g. Scaffolding collapse on Site B">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+<div>
+<label>Likelihood (1–5)</label>
+<select id="likelihood">
+<option value="">Select…</option>
+<option value="1">1 — Rare</option>
+<option value="2">2 — Unlikely</option>
+<option value="3">3 — Possible</option>
+<option value="4">4 — Likely</option>
+<option value="5">5 — Almost Certain</option>
+</select>
+</div>
+<div>
+<label>Impact (1–5)</label>
+<select id="impact">
+<option value="">Select…</option>
+<option value="1">1 — Negligible</option>
+<option value="2">2 — Minor</option>
+<option value="3">3 — Moderate</option>
+<option value="4">4 — Major</option>
+<option value="5">5 — Catastrophic</option>
+</select>
+</div>
+</div>
+<div id="result" style="display:none" class="result">
+<div class="score" id="scoreVal"></div>
+<div class="level" id="levelVal"></div>
+<div id="action" style="margin-top:8px;font-size:.8rem"></div>
+</div>
+</div>
+</div>
+
+<script>
+const labels=['Rare','Unlikely','Possible','Likely','Almost Certain'];
+const impacts=['Negligible','Minor','Moderate','Major','Catastrophic'];
+function getLevel(s){if(s>=20)return{l:'CRITICAL',c:'critical',a:'Immediate escalation to senior management. Stop activity if safe to do so.'};if(s>=10)return{l:'HIGH',c:'high',a:'Urgent treatment required. Assign risk owner and implement controls within 7 days.'};if(s>=5)return{l:'MEDIUM',c:'medium',a:'Treatment plan required. Monitor and review quarterly.'};return{l:'LOW',c:'low',a:'Accept or monitor. Review annually.'};}
+
+const m=document.getElementById('matrix');
+// Corner
+m.innerHTML='<div class="corner" style="display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;color:#013565">L×I</div>';
+// Header row (Impact)
+for(let i=0;i<5;i++)m.innerHTML+=`<div class="header">${impacts[i]}</div>`;
+// Rows (Likelihood 5→1)
+for(let li=5;li>=1;li--){
+  m.innerHTML+=`<div class="header">${labels[li-1]}</div>`;
+  for(let im=1;im<=5;im++){
+    const s=li*im;const lv=getLevel(s);
+    m.innerHTML+=`<div class="cell ${lv.c}" data-l="${li}" data-i="${im}" onclick="select(${li},${im})">${s}</div>`;
+  }
+}
+
+function select(l,i){
+  document.querySelectorAll('.cell').forEach(c=>c.classList.remove('selected'));
+  const cell=document.querySelector(`.cell[data-l="${l}"][data-i="${i}"]`);
+  if(cell)cell.classList.add('selected');
+  document.getElementById('likelihood').value=l;
+  document.getElementById('impact').value=i;
+  update();
+}
+
+function update(){
+  const l=+document.getElementById('likelihood').value;
+  const i=+document.getElementById('impact').value;
+  if(!l||!i){document.getElementById('result').style.display='none';return;}
+  const s=l*i;const lv=getLevel(s);
+  document.getElementById('scoreVal').textContent=s;
+  document.getElementById('levelVal').textContent=lv.l+' RISK';
+  document.getElementById('action').textContent=lv.a;
+  document.getElementById('result').style.display='block';
+  document.getElementById('result').className='result '+lv.c;
+  // Highlight cell
+  document.querySelectorAll('.cell').forEach(c=>c.classList.remove('selected'));
+  const cell=document.querySelector(`.cell[data-l="${l}"][data-i="${i}"]`);
+  if(cell)cell.classList.add('selected');
+}
+document.getElementById('likelihood').onchange=update;
+document.getElementById('impact').onchange=update;
+</script>
+</body>
+</html>
